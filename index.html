@@ -2556,6 +2556,83 @@ function v40ZuAnwenden(){ v40ZuAnwenden_basis();
 
 function v35Tab(t){ v35Tab_basis(t);
   if(t==="mehr") try{v43Karte()}catch(e){} }
+
+/* ========== v51: Spagat-Challenge (Längsspagat) ========== */
+Object.assign(EX,{
+  spHalb:{n:"Halbspagat",t:45,s:1,c:"Kniestand, vorderes Bein gestreckt, Ferse am Boden, Zehen zu dir. Mit geradem Rücken nach vorne kippen, bis es hinten im Oberschenkel zieht."},
+  spAusfall:{n:"Tiefer Ausfallschritt",t:45,s:1,c:"Hinteres Knie am Boden, vorderes Knie über dem Knöchel. Becken langsam nach vorne-unten sinken lassen, Gesäß hinten anspannen."},
+  spCouch:{n:"Couch-Stretch",t:45,s:1,c:"Hinteres Knie an der Wand oder Couch, Fußrücken hinten an der Wand. Oberkörper aufrichten, Gesäß anspannen. Polster unters Knie."},
+  spHalten:{n:"Spagat halten",t:60,s:1,c:"Langsam in den Längsspagat rutschen, Hände links und rechts auf Bücher oder Blöcke. Nur so tief, wie es ohne Schmerz geht. Ruhig atmen."}
+});
+Object.assign(FIG,{
+  spHalb:FL+P(24,88,46,88,48,62)+P(48,62,96,86,98,78)+P(48,62,70,40)+Hd(77,33)+P(68,44,74,84)+Ar("M74 30 Q86 40 88 56"),
+  spAusfall:FL+P(12,88,34,88,56,70)+P(56,70,80,62,82,88)+P(56,70,58,36)+Hd(58,28)+P(58,42,76,60)+Ar("M44 60 L54 68"),
+  spCouch:FL+Ln("M10 20 L10 90")+P(14,60,14,88,34,88,36,64)+P(36,64,60,64,62,88)+P(36,64,36,32)+Hd(36,24)+P(36,40,54,62),
+  spHalten:FL+P(14,88,58,84,104,88)+P(104,88,106,80)+P(58,84,58,50)+Hd(58,42)+P(58,56,42,80)+P(58,56,74,80)+Ln("M36 80 h12 v8 h-12 z")+Ln("M68 80 h12 v8 h-12 z")
+});
+(function(){const i=FLOW.abend.indexOf("beineWand"); FLOW.abend.splice(i<0?FLOW.abend.length:i,0,"spHalb","spAusfall","spCouch","spHalten")})();
+CHECK.spagat={n:"Spagat messen",e:"📏",c:"Sonntag, aufgewärmt: langsam in den Längsspagat, Hände auf Blöcken. Abstand Schritt bis Boden in cm messen – einmal links vorne, einmal rechts vorne. Bester von 2 Versuchen.",spagat:1,d:120};
+BAUSTEIN.spagat="🤸 Spagat";
+
+const V51_STUFEN=[30,20,10,5,0];
+const v51Sonntag=()=>new Date(Date.now()-4*3600e3).getDay()===0;
+const v51Datum=()=>isoLocal(new Date(Date.now()-4*3600e3)).slice(0,10);
+const v51Zahl=id=>{const e=$(id); if(!e) return NaN; const s=e.value.trim().replace(",","."); return s===""?NaN:parseFloat(s)};
+
+const _v51build0=build0;
+build0=function(v){const st=_v51build0(v);
+  if(v==="abend"&&v51Sonntag()){const i=st.findIndex(x=>x.id==="alkohol"); st.splice(i<0?st.length:i,0,{k:"check",id:"spagat",ph:"dehnen"})}
+  return st};
+
+(function(){const bb=$("bauchBox"); if(!bb||$("spagatBox")) return;
+  bb.insertAdjacentHTML("afterend",`<div class="card hidden" id="spagatBox">
+    <div class="muted small">Abstand Schritt – Boden in cm (0 = ganz unten)</div>
+    <div style="display:flex;gap:8px"><input id="spL" class="kg" style="width:50%;font-size:26px" inputmode="decimal" placeholder="links" autocomplete="off"><input id="spR" class="kg" style="width:50%;font-size:26px" inputmode="decimal" placeholder="rechts" autocomplete="off"></div>
+    <div class="muted small" id="spInfo" style="text-align:center;margin-top:8px"></div>
+    <button class="ghost" type="button" onclick="try{document.activeElement.blur()}catch(e){}" style="margin-top:8px">Fertig – Tastatur schließen</button></div>`);})();
+
+function v51Info(){const el=$("spInfo"); if(!el) return; const l=v51Zahl("spL"), r=v51Zahl("spR"), h=store.get("spagat")||[], vor=h.filter(x=>x.d!==v51Datum()).slice(-1)[0];
+  if(isNaN(l)||isNaN(r)){el.textContent=vor?`Letztes Mal: links ${vor.l} · rechts ${vor.r} cm`:"Erste Messung – das ist dein Startwert."; return}
+  const t=[]; if(vor){const d=Math.max(vor.l,vor.r)-Math.max(l,r); t.push(d>0?`${String(d.toFixed(1)).replace(".0","").replace(".",",")} cm tiefer als letztes Mal`:d<0?"etwas höher als letztes Mal – Tagesform":"gleich wie letztes Mal")}
+  if(Math.abs(l-r)>=3) t.push(`Seitenunterschied ${Math.abs(l-r).toFixed(0)} cm`); el.textContent=t.join(" · ")}
+function v51Box(){const b=$("spagatBox"); if(!b) return; const st=S&&steps[S.idx], an=!!(st&&st.k==="check"&&st.id==="spagat");
+  b.classList.toggle("hidden",!an); if(an){$("spL").value=S.spagat?S.spagat.l:""; $("spR").value=S.spagat?S.spagat.r:""; $("spL").oninput=$("spR").oninput=v51Info; v51Info()}}
+const _v51enter=enter;
+enter=function(i){_v51enter(i); try{v51Box()}catch(e){console.error("v51",e)}};
+
+function v51Speichern(l,r){const d=v51Datum(), h=(store.get("spagat")||[]).filter(x=>x.d!==d); h.push({d,l,r}); h.sort((a,b)=>a.d<b.d?-1:1); store.set("spagat",h)}
+const _v51cd=checkDone_basis;
+checkDone_basis=function(ok){const st=S&&steps[S.idx];
+  if(st&&st.id==="spagat"){
+    if(ok){const l=v51Zahl("spL"), r=v51Zahl("spR");
+      if(!(l>=0&&l<=100&&r>=0&&r<=100)){try{document.activeElement.blur()}catch(e){} const msg="Bitte beide Seiten in cm eingeben (0–100) – oder „Auslassen“."; $("cue").textContent=msg; try{v37Toast(msg,true)}catch(e){} return}
+      S.spagat={l,r}; v51Speichern(l,r)} else S.spagat=null}
+  return _v51cd(ok)};
+
+function v51Fmt(x){return String(Math.round(x*10)/10).replace(".",",")}
+function v51Karte(){const fort=$("tabFort"); if(!fort) return; let el=$("spagatCard");
+  if(!el){const g=$("gewCard"); el=document.createElement("div"); el.className="card"; el.id="spagatCard"; if(g&&g.parentNode) g.insertAdjacentElement("afterend",el); else fort.appendChild(el)}
+  const h=store.get("spagat")||[], zw=store.get("spagatZw");
+  const zwHtml=zw?`<div class="onote" style="margin:10px 0 0">✓ Zwischenziel „Handflächen flach am Boden“ geschafft am ${zw.slice(8,10)}.${zw.slice(5,7)}. <a href="#" id="spZwWeg" class="muted small">rückgängig</a></div>`
+    :`<button class="ghost" id="spZw" style="margin-top:10px">Zwischenziel geschafft: Handflächen flach am Boden ✓</button>`;
+  if(!h.length){el.innerHTML=`<div class="ckopf">🤸 Spagat-Challenge</div><div class="onote" style="margin:2px 0 0">Ziel: Längsspagat. Jeden Abend 4 Spagat-Übungen im Dehnen (ca. 8 Min.), sonntags wird gemessen. Die erste Messung ist dein Startwert.</div>${zwHtml}`}
+  else{const w=x=>Math.max(x.l,x.r), last=h[h.length-1], start=h[0], best=Math.min(...h.map(w)), noch=w(last), weg=w(start)-noch;
+    const badges=V51_STUFEN.map(s=>{const da=best<=s; return `<span style="display:inline-block;padding:4px 9px;margin:3px 4px 0 0;border-radius:999px;font-size:13px;${da?"background:var(--accent,#ff9f0a);color:#fff":"border:1px solid rgba(128,128,128,.35);opacity:.55"}">${s===0?"🏆 Boden":"≤ "+s+" cm"}</span>`}).join("");
+    const pts=h.slice(-10), W=300, H=70, hi=Math.max(...pts.map(w))+2, lo=Math.max(0,Math.min(...pts.map(w))-2), xs=i=>pts.length<2?W/2:8+i*(W-16)/(pts.length-1), ys=v=>8+((v-lo)/Math.max(1,hi-lo))*(H-16);
+    const svg=pts.length>=2?`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:70px;margin-top:8px"><line x1="0" y1="${H-8}" x2="${W}" y2="${H-8}" stroke="currentColor" stroke-opacity=".2"/><polyline fill="none" stroke="var(--accent,#ff9f0a)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map((p,i)=>xs(i).toFixed(1)+","+ys(w(p)).toFixed(1)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${xs(i).toFixed(1)}" cy="${ys(w(p)).toFixed(1)}" r="3" fill="var(--accent,#ff9f0a)"/>`).join("")}</svg><div class="muted small" style="display:flex;justify-content:space-between"><span>${pts[0].d.slice(8,10)}.${pts[0].d.slice(5,7)}.</span><span>↑ = tiefer im Spagat</span><span>${last.d.slice(8,10)}.${last.d.slice(5,7)}.</span></div>`:"";
+    el.innerHTML=`<div class="ckopf">🤸 Spagat-Challenge</div>
+      <div style="font-size:26px;font-weight:700;margin-top:2px" id="spNoch">${noch<=0?"Spagat geschafft! 🏆":"Noch "+v51Fmt(noch)+" cm"}</div>
+      <div class="muted small">Letzte Messung ${last.d.slice(8,10)}.${last.d.slice(5,7)}.: links ${v51Fmt(last.l)} · rechts ${v51Fmt(last.r)} cm${h.length>1?` · seit Start ${weg>0?"−"+v51Fmt(weg):"±0"} cm`:""}${Math.abs(last.l-last.r)>=3?" · Seitenunterschied "+v51Fmt(Math.abs(last.l-last.r))+" cm":""}</div>
+      <div style="margin-top:6px">${badges}</div>${svg}${zwHtml}`}
+  const b=$("spZw"); if(b) b.onclick=()=>{store.set("spagatZw",v51Datum()); v51Karte(); try{v37Toast("✓ Zwischenziel eingetragen")}catch(e){}};
+  const u=$("spZwWeg"); if(u) u.onclick=e=>{e.preventDefault(); store.del("spagatZw"); v51Karte()};
+}
+const _v51tab=v35Tab;
+v35Tab=function(t){_v51tab(t); if(t==="fort") try{v51Karte()}catch(e){console.error("v51",e)}};
+const _v51hero=heroRender;
+heroRender=function(){_v51hero(); try{v51Karte()}catch(e){console.error("v51",e)}};
+try{v51Karte(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v51"}catch(e){console.error("v51",e)}
+
 </script>
 </body>
 </html>
