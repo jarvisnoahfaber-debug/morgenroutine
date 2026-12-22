@@ -2147,7 +2147,7 @@ gewichtRender=function(){
   const h=(store.get("verlauf")||[]).filter(x=>x.kg).slice(-60);
   el.classList.remove("hidden");
   if(!h.length){el.innerHTML=`<div class="ckopf">Gewicht</div><div class="onote" style="margin:2px 0 0">Die Kurve startet mit deiner nächsten Messung in der Morgenroutine.</div>`;return}
-  const T=d=>new Date(d+"T12:00").getTime(), ZIEL=90, ZD="2026-12-24", last=h[h.length-1];
+  const T=d=>new Date(d+"T12:00").getTime(), ZIEL=85, ZD="2027-01-15", last=h[h.length-1];
   const sicht=h.filter(x=>T(x.d)>=T(last.d)-35*864e5), first=sicht[0];
   const r=h.filter(x=>T(x.d)>=T(last.d)-21*864e5); let slope=null, prog=null;
   if(r.length>=3){const xs=r.map(x=>(T(x.d)-T(last.d))/864e5), ys=r.map(x=>x.kg), mx=xs.reduce((a,b)=>a+b)/xs.length, my=ys.reduce((a,b)=>a+b)/ys.length;
@@ -2172,9 +2172,9 @@ gewichtRender=function(){
     +(avg.length>1?`<polyline points="${pl(avg)}" class="trend"/>`:"")
     +(zp?`<line x1="${X(last.d).toFixed(1)}" x2="${X(last.d).toFixed(1)}" y1="${pt}" y2="${H-pb}" class="gl heute"/><line x1="${X(al.d).toFixed(1)}" y1="${Y(al.kg).toFixed(1)}" x2="${X(ZD).toFixed(1)}" y2="${Y(prog).toFixed(1)}" class="prog"/><circle cx="${X(ZD).toFixed(1)}" cy="${Y(prog).toFixed(1)}" r="3.5" class="pz"/>`:"")
     +`<circle cx="${X(last.d)}" cy="${Y(last.kg)}" r="4.5" class="punkt"/>`
-    +`<text x="${L}" y="${H-5}" class="zl">${dm(first.d)}</text>`+(zp?`<text x="${X(last.d)}" y="${H-5}" text-anchor="middle" class="zl">heute</text><text x="${W-R}" y="${H-5}" text-anchor="end" class="zl">24.12.</text>`:`<text x="${W-R}" y="${H-5}" text-anchor="end" class="zl">${dm(last.d)}</text>`)
+    +`<text x="${L}" y="${H-5}" class="zl">${dm(first.d)}</text>`+(zp?`<text x="${X(last.d)}" y="${H-5}" text-anchor="middle" class="zl">heute</text><text x="${W-R}" y="${H-5}" text-anchor="end" class="zl">15.01.</text>`:`<text x="${W-R}" y="${H-5}" text-anchor="end" class="zl">${dm(last.d)}</text>`)
     +`</svg>`
-    +`<div class="gstat"><div><span>Trend</span><b>${slope!=null?(slope<=0?"−":"+")+fmtKg(Math.abs(slope*7))+" kg/Wo.":"ab 3 Messungen"}</b></div><div><span>Prognose 24.12.</span><b class="${zp&&prog<=ZIEL?"gut":""}">${zp?fmtKg(prog)+" kg":"–"}</b></div><div><span>Bis ${ZIEL} kg</span><b>${last.kg>ZIEL?fmtKg(last.kg-ZIEL)+" kg":"erreicht ✓"}</b></div></div>`;
+    +`<div class="gstat"><div><span>Trend</span><b>${slope!=null?(slope<=0?"−":"+")+fmtKg(Math.abs(slope*7))+" kg/Wo.":"ab 3 Messungen"}</b></div><div><span>Prognose 15.01.</span><b class="${zp&&prog<=ZIEL?"gut":""}">${zp?fmtKg(prog)+" kg":"–"}</b></div><div><span>Bis ${ZIEL} kg</span><b>${last.kg>ZIEL?fmtKg(last.kg-ZIEL)+" kg":"erreicht ✓"}</b></div></div>`+(al?`<div class="onote" style="margin:6px 0 0">Ø 7 Tage: ${fmtKg(al.kg)} kg${slope!=null&&slope<-0.005&&al.kg>ZIEL?` · ${ZIEL} kg ca. ${new Date(Date.now()+((al.kg-ZIEL)/(-slope))*864e5).toLocaleDateString("de-AT",{day:"numeric",month:"short",year:"numeric"})}`:""}</div>`:"");
 };
 function v36Wisch(){const S0=$("s-start"), T=["heute","routine","fort","mehr"]; let x0=null,y0=0,t0=0;
   S0.addEventListener("touchstart",e=>{if(e.touches.length!==1||e.target.closest("input,select,textarea,.sbars,.kal,svg.gchart,.ewk")){x0=null;return} x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now()},{passive:true});
@@ -2632,6 +2632,190 @@ v35Tab=function(t){_v51tab(t); if(t==="fort") try{v51Karte()}catch(e){console.er
 const _v51hero=heroRender;
 heroRender=function(){_v51hero(); try{v51Karte()}catch(e){console.error("v51",e)}};
 try{v51Karte(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v51"}catch(e){console.error("v51",e)}
+
+
+/* ========== v52: Jänner-Paket (Score, Tagesabschluss, Nachholen, Mucki, Lernplan, Spesen, Pflanzen, Lesen) ========== */
+const V52_MUCKI_URL="https://www.mucki-protein.com";
+const v52Tag=()=>isoLocal(new Date(Date.now()-4*3600e3)).slice(0,10);
+const v52Heute=()=>isoLocal(new Date()).slice(0,10);
+const v52Fmt=n=>Number(n).toLocaleString("de-AT");
+const v52DM=d=>d.slice(8,10)+"."+d.slice(5,7)+".";
+const v52Add=(d,n)=>{const x=new Date(d+"T12:00"); x.setDate(x.getDate()+n); return isoLocal(x).slice(0,10)};
+const v52Wtag=d=>new Date(d+"T12:00").getDay();
+const v52Montag=d=>v52Add(d,-((v52Wtag(d)+6)%7));
+const v52SchrittZiel=d=>(d||v52Heute())>="2027-02-01"?8000:6500;
+function v52Card(id,ort,oben){let el=$(id); if(!el){const p=ort==="mehr"?$("tabMehr"):ort==="fort"?$("tabFort"):$("jetzt"); if(!p) return null;
+  el=document.createElement("div"); el.className="card"; el.id=id; if(oben) p.insertBefore(el,p.firstChild); else p.appendChild(el)} return el}
+
+
+(function(){if(document.getElementById("v52css")) return; const st=document.createElement("style"); st.id="v52css";
+  st.textContent=`[id^=v52] .orow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+[id^=v52] .orow>span{flex:1;min-width:0}
+[id^=v52] .orow>b{flex:none;display:flex;gap:6px;align-items:center;white-space:nowrap}
+[id^=v52] .orow button,[id^=v52] .orow a.ghost,#satCard a.ghost{width:auto;margin:0;padding:5px 11px;font-size:14px;border-radius:999px}
+[id^=v52] .v35seg{display:flex;gap:6px}
+[id^=v52] .v35seg button{flex:1 1 auto;width:auto;margin:0;padding:7px 10px;font-size:14px;border-radius:10px}
+[id^=v52] .v35seg button.on{background:var(--accent,#0a84ff);color:#fff;font-weight:600}`;
+  document.head.appendChild(st)})();
+/* --- Übungen: Spagat aktiv (überbewegliche Gelenke), Reels, Mensur --- */
+Object.assign(EX.spHalb,{c:"Kniestand, vorderes Bein gestreckt. 5 Sek. Ferse fest in den Boden drücken, lösen, ausatmen und etwas tiefer. Aktiv bleiben, nicht ins Gelenk hängen."});
+Object.assign(EX.spHalten,{c:"Langsam in den Längsspagat, Hände auf Blöcken. Beine aktiv in den Boden pressen und so halten – nicht passiv durchhängen. Nur so tief, wie es ohne Schmerz geht."});
+Object.assign(EX.spAusfall,{c:"Hinteres Knie am Boden. Gesäß hinten fest anspannen, Becken aktiv nach vorne schieben, Oberkörper aufrecht. Spannung halten statt reinfallen lassen."});
+(function(){const g=CHECK.gymtasche; if(g&&Array.isArray(g.l)&&!g.l.some(x=>/Besenstiel/.test(x[0]))){
+  g.l.push(["Besenstiel-Schulterextension 2 × 12","Stab hinter dem Rücken, Arme gestreckt langsam nach hinten-oben, 2 Sek. halten"],["Dienstag (morgen Fechten): Schultern nur leicht","kein schweres Schulterdrücken"])}
+  const h=CHECK.haltung; if(h&&Array.isArray(h.timer)&&!h.timer.some(x=>/Nacken/.test(x[0]))){
+  h.timer.push(["Nacken-Isometrie Bauchlage",45]); if(Array.isArray(h.l)) h.l.push(["Nacken-Isometrie in Bauchlage – 5 × 5 Sek.","Stirn auf Handtuch, Kinn leicht einziehen, Kopf nur 1 cm abheben. Sanft, ohne Zug – wegen der HWS-Platte; bei Schmerz weglassen"]); h.d=(h.d||180)+45}})();
+
+/* --- Mucki statt Saturo --- */
+if(!EWK.some(x=>x.k==="mucki")) EWK.unshift({k:"mucki",n:"🥤 Mucki",e:40,kc:260});
+if(!EW.some(x=>/Mucki/.test(x[0]))) EW.unshift(["Mucki 500 ml",40]);
+const _v52ewk=ewKnoepfe;
+ewKnoepfe=function(){return _v52ewk()+`<div class="orow"><span class="small">🛒 Mucki nachkaufen</span><b><a class="ghost" href="${V52_MUCKI_URL}" target="_blank" rel="noopener" id="v52muckiLink" style="padding:5px 10px;border-radius:999px;text-decoration:none">Bestellen ↗</a></b></div>`};
+satRender=function(){/* Mucki-Nachkauf alle 14 Tage */
+  const heute=v52Heute(); if(!store.get("mucki:bestellt")) store.set("mucki:bestellt",heute);
+  const sd=Math.floor((new Date(heute)-new Date(store.get("mucki:bestellt")))/864e5); let el=$("satCard");
+  if(sd<14){if(el) el.remove(); return}
+  if(!el){const j=$("jetzt"); if(!j) return; j.insertAdjacentHTML("afterbegin",`<div class="card" id="satCard"></div>`); el=$("satCard")}
+  el.innerHTML=`<div class="orow"><span>🥤 Mucki nachkaufen <small class="muted">(zuletzt vor ${sd} Tagen)</small></span><b><a class="ghost" href="${V52_MUCKI_URL}" target="_blank" rel="noopener" style="padding:6px 12px;border-radius:999px;text-decoration:none;margin-right:6px">Bestellen ↗</a><button class="ghost" id="satBest">Erledigt ✓</button></b></div>`;
+  $("satBest").onclick=()=>{store.set("mucki:bestellt",heute); try{v37Toast("✓ Nächste Erinnerung in 2 Wochen")}catch(e){} satRender()}};
+
+/* --- Training-Erkennung, Nachholen --- */
+const V52_GYM=[1,2,5], V52_FECHT=[3,4];
+function v52Abschluss(d){return store.get("tabsch-"+d)}
+function v52Trainiert(d){const a=v52Abschluss(d); if(a&&["kraft","nachhol","mini"].includes(a.training)) return true;
+  if((store.get("noah:hist")||[]).some(x=>x.datum===d&&!x.nicht&&/kraft|cardio|gym/i.test(x.art||""))) return true;
+  const p=TERMINE&&TERMINE.pj; if(p&&TERMINE.datum===d&&(p.training||[]).some(a=>/kraft|cardio/i.test(a))) return true; return false}
+function v52Gefochten(d){const a=v52Abschluss(d); if(a&&a.training==="fechten") return true;
+  if((store.get("noah:hist")||[]).some(x=>x.datum===d&&!x.nicht&&/fecht/i.test(x.art||""))) return true;
+  const p=TERMINE&&TERMINE.pj; return !!(p&&TERMINE.datum===d&&(p.training||[]).some(a=>/fecht/i.test(a)))}
+function v52Verpasst(){const h=v52Tag(), mo=v52Montag(h); let fehl=0, nach=0;
+  for(let d=mo; d<h; d=v52Add(d,1)){if(V52_GYM.includes(v52Wtag(d))&&!v52Trainiert(d)&&!((v52Abschluss(d)||{}).training==="ausfall")) fehl++;
+    const a=v52Abschluss(d); if(a&&a.training==="nachhol") nach++}
+  const a=v52Abschluss(h); if(a&&a.training==="nachhol") nach++; return Math.max(0,fehl-nach)}
+const V52_DOPPEL=[["Brustpresse oder Bankdrücken","3 × 8"],["Latzug","3 × 10"],["Beinpresse","3 × 10"],["Schulterdrücken Kurzhantel","2 × 10 (vor Fechttagen leicht)"],["Kabelrudern","3 × 10"],["Beinbeuger oder Rumänisches Kreuzheben","2 × 10"],["Face Pulls + Besenstiel-Extension","3 × 15 / 2 × 12"],["Laufband mit Steigung","15 Min."]];
+const V52_MINI=[["Brustpresse ↔ Latzug (Supersatz)","3 × 12"],["Beinpresse ↔ Kabelrudern (Supersatz)","2 × 12"],["Face Pulls","2 × 15"]];
+function v52NachholRender(){const h=v52Tag(), wd=v52Wtag(h), fehl=v52Verpasst(), std=new Date().getHours(); let el=$("v52nach");
+  const heuteGym=V52_GYM.includes(wd)&&!v52Trainiert(h)&&std>=17&&!v52Abschluss(h);
+  const zeig=(fehl>0&&[0,6].includes(wd))||heuteGym;
+  if(!zeig){if(el) el.remove(); return}
+  el=v52Card("v52nach"); if(!el) return; const L=heuteGym?V52_MINI:V52_DOPPEL;
+  el.innerHTML=`<div class="ckopf">${heuteGym?"⏱️ Mindestversion heute (25 Min.)":"🔁 Training nachholen"}<span>${heuteGym?"zählt als Training":fehl+" offen diese Woche"}</span></div>`
+    +`<div class="onote" style="margin:0 0 6px">${heuteGym?"Kein Gym heute? Dann wenigstens das – drei Supersätze, fertig.":"Ganzkörper-Doppel, ca. 75 Min. – ersetzt eine verpasste Einheit. Höchstens eine Nachholeinheit pro Tag."}</div>`
+    +L.map(([u,s])=>`<div class="orow"><span>${esc(u)}</span><b>${esc(s)}</b></div>`).join("")}
+
+/* --- Tages-Score und Serie --- */
+function v52Checks(d){const p=(TERMINE&&TERMINE.pj&&TERMINE.datum===d)?TERMINE.pj:null, a=v52Abschluss(d)||{}, lok=store.get("pjtag-"+d)||{}, wd=v52Wtag(d);
+  const lk=p?ewLokal(p):{e:0,kc:0}, ew=p?(p.eiweiss||0)+lk.e:null, kc=p?(p.kcal||0)+lk.kc:null, sg=p&&p.schritte_gestern!=null?+p.schritte_gestern:null;
+  const tr=V52_GYM.includes(wd)?v52Trainiert(d):V52_FECHT.includes(wd)?(v52Gefochten(d)||a.training==="ausfall"):true;
+  return [["Eiweiß ≥ 165 g",ew==null?null:ew>=165,ew==null?"–":ew+" g"],["Kalorien ≤ 2.100",kc==null||!kc?null:kc<=2100,kc?v52Fmt(kc):"–"],
+    ["Training",tr,V52_GYM.includes(wd)?"Gym":V52_FECHT.includes(wd)?"Fechten":"Ruhetag ✓"],["Schritte gestern",sg==null?null:sg>=v52SchrittZiel(d),sg==null?"–":v52Fmt(sg)+" / "+v52Fmt(v52SchrittZiel(d))],
+    ["Haut morgens + abends",!!(((p&&p.haut_morgens)||lok.haut_m)&&lok.haut_a),""],["Alkoholfrei",a.alkohol==null?null:!!a.alkohol,a.alkohol==null?"abends":""]]}
+function v52Serie(){let n=0, d=v52Add(v52Tag(),-1); const heute=store.get("jscore-"+v52Tag()); if(heute!=null&&heute>=5) n++;
+  for(let i=0;i<400;i++){const s=store.get("jscore-"+d); if(s==null||s<5) break; n++; d=v52Add(d,-1)} return n}
+function v52ScoreRender(){const d=v52Tag(), C=v52Checks(d), ok=C.filter(x=>x[1]===true).length, el=v52Card("v52score","heute",true); if(!el) return;
+  const s=v52Serie();
+  el.innerHTML=`<div class="ckopf">🔥 Tages-Score<span>${ok} / 6${s?` · Serie ${s} ${s===1?"Tag":"Tage"}`:""}</span></div>`
+    +`<div style="display:flex;gap:4px;margin:2px 0 6px">${C.map(x=>`<i style="flex:1;height:6px;border-radius:3px;background:${x[1]===true?"var(--accent,#30d158)":x[1]===false?"rgba(255,69,58,.55)":"rgba(128,128,128,.25)"}"></i>`).join("")}</div>`
+    +C.filter(x=>x[1]!==true).map(x=>`<div class="orow"><span>${x[1]===false?"⬜️":"▫️"} ${x[0]}</span><b>${x[2]}</b></div>`).join("")
+    +`<div class="onote muted" style="margin:4px 0 0">Ab 5/6 zählt der Tag für die Serie – gespeichert mit dem Tagesabschluss.</div>`}
+
+/* --- Tagesabschluss (abends, 60 Sek.) --- */
+var v52Wahl={};
+function v52AbschlussRender(){const d=v52Tag(), std=new Date().getHours(), fertig=v52Abschluss(d); let el=$("v52abs");
+  if(!(std>=19||std<4)||fertig){if(el) el.remove(); return}
+  el=v52Card("v52abs","heute",true); if(!el) return; const wd=v52Wtag(d);
+  if(!v52Wahl.d||v52Wahl.d!==d){const tr=v52Trainiert(d)?"kraft":v52Gefochten(d)?"fechten":V52_GYM.includes(wd)?"keins":V52_FECHT.includes(wd)?"fechten":"ruhetag";
+    v52Wahl={d,training:tr,handy:1,alkohol:1,seite:""}}
+  const seg=(k,opts)=>`<div class="v35seg" style="margin:4px 0 8px;flex-wrap:wrap">${opts.map(([v,l])=>`<button data-v52="${k}" data-w="${v}" class="${String(v52Wahl[k])===String(v)?"on":""}">${l}</button>`).join("")}</div>`;
+  const L=store.get("lesen")||{};
+  el.innerHTML=`<div class="ckopf">🌙 Tagesabschluss<span>60 Sek.</span></div>`
+    +`<div class="small muted">Training heute</div>`+seg("training",[["kraft","Gym"],["fechten","Fechten"],["nachhol","Nachgeholt"],["mini","Mindestversion"],["ruhetag","Ruhetag"],["keins","Keins"],["ausfall","Ausfall (Grund)"]])
+    +`<div class="small muted">Erste 30 Min. ohne Handy?</div>`+seg("handy",[[1,"Ja"],[0,"Nein"]])
+    +`<div class="small muted">Heute alkoholfrei?</div>`+seg("alkohol",[[1,"Ja"],[0,"Nein"]])
+    +(L.buch?`<div class="small muted">📖 ${esc(L.buch)} – bis Seite</div><input id="v52seite" class="kg" inputmode="numeric" style="font-size:22px;margin:4px 0 8px" placeholder="${L.seite||"Seite"}" value="${esc(v52Wahl.seite||"")}">`:"")
+    +`<button class="primary" id="v52absGo">Abschließen und an Jarvis</button>`;
+  el.querySelectorAll("button[data-v52]").forEach(b=>b.onclick=()=>{const k=b.dataset.v52, w=b.dataset.w; const sv=$("v52seite"); if(sv) v52Wahl.seite=sv.value;
+    v52Wahl[k]=k==="training"?w:+w; v52AbschlussRender(); try{v52ScoreRender()}catch(e){}});
+  $("v52absGo").onclick=()=>{const sv=$("v52seite"); if(sv) v52Wahl.seite=sv.value.trim(); v52AbschlussSenden()}}
+function v52AbschlussSenden(){const d=v52Wahl.d||v52Tag(), w=v52Wahl, TN={kraft:"Gym (Kraft)",fechten:"Fechten",nachhol:"Nachholeinheit Ganzkörper",mini:"Mindestversion 25 Min.",ruhetag:"Ruhetag",keins:"keins",ausfall:"Ausfall"};
+  store.set("tabsch-"+d,{training:w.training,handy:w.handy,alkohol:w.alkohol,zeit:isoLocal(new Date())});
+  let lese=""; const L=store.get("lesen"); const sz=parseInt(w.seite,10);
+  if(L&&L.buch&&sz>0){L.log=(L.log||[]).filter(x=>x.d!==d); L.log.push({d,s:sz}); L.seite=sz; store.set("lesen",L); lese=`; Lesen: ${L.buch} bis Seite ${sz}`}
+  const C=v52Checks(d), ok=C.filter(x=>x[1]===true).length; store.set("jscore-"+d,ok);
+  const p=(TERMINE&&TERMINE.pj&&TERMINE.datum===d)?TERMINE.pj:null, lk=p?ewLokal(p):{e:0,kc:0};
+  const z=[`Training ${TN[w.training]||w.training}`,`Handy-frei morgens ${w.handy?"ja":"nein"}`,`Alkoholregel ${w.alkohol?"ja":"nein"}`]
+    .concat(p?[`Eiweiß ${(p.eiweiss||0)+lk.e} g`,`kcal ${(p.kcal||0)+lk.kc}`]:[]).concat(p&&p.schritte_gestern!=null?[`Schritte gestern ${p.schritte_gestern}`]:[]);
+  jarvisSend(`Notiz: Tagesabschluss ${v52DM(d)}: ${z.join("; ")}${lese}; Score ${ok}/6.`);
+  try{v37Toast(`✓ Tagesabschluss gesendet · ${ok}/6`)}catch(e){} v52Alles()}
+
+/* --- Stammtisch (Mittwoch) --- */
+function v52StammRender(){const wd=new Date().getDay(), std=new Date().getHours(); let el=$("v52stamm");
+  if(wd!==3||std>=23){if(el) el.remove(); return} el=v52Card("v52stamm"); if(!el) return;
+  el.innerHTML=`<div class="ckopf">🍻 Stammtisch heute</div><div class="orow"><span>Vorher eiweißreich essen (Mucki, Skyr, Hühnerbrust)</span></div><div class="orow"><span>Von der Jause höchstens 1 Brot</span></div><div class="orow"><span>Alkoholfrei</span></div>`}
+
+/* --- Lernplan Uni (Jänner/Februar) --- */
+const V52_LERN=[["l01","2027-01-05","SE MA: Anforderungen und Bewertung klären",30],["l02","2027-01-07","SE MA: Arbeitsplan rückwärts bis 04.02. fertig",30],
+  ["l03","2027-01-12","SE Prüfungsprozess (19.01.): Unterlagen sichten, eigenen Teil vorbereiten",90],["l04","2027-01-14","SE MA: Arbeitsblock 1 – Recherche und Gliederung",90],
+  ["l05","2027-01-16","SE Prüfungsprozess: Probe und Feinschliff",60],["l06","2027-01-21","SE MA: Arbeitsblock 2 – Hauptteil",90],
+  ["l07","2027-01-25","VO MA: Stoffplan Abschlussklausur (Termin eintragen!)",30],["l08","2027-01-27","SE MA: Arbeitsblock 3 – fertigstellen",90],
+  ["l09","2027-01-29","VO MA: Lernblock 1",90],["l10","2027-02-01","VO MA: Lernblock 2",90],["l11","2027-02-02","SE MA: Endkontrolle, Format, Quellen",60],
+  ["l12","2027-02-03","VO MA: Lernblock 3 + Probeklausur",90],["l13","2027-02-04","SE MA: Abgabe",15]];
+function v52LernRender(){const h=v52Heute(); let el=$("v52lern"); const ok=store.get("lernplan:ok")||[];
+  if(h<"2026-12-27"||h>"2027-02-06"){if(el) el.remove(); return}
+  const offen=V52_LERN.filter(x=>!ok.includes(x[0])), faellig=offen.filter(x=>x[1]<=v52Add(h,3));
+  if(!offen.length){if(el) el.remove(); return} el=v52Card("v52lern"); if(!el) return;
+  const zeile=x=>`<div class="orow"><span>${x[1]<h?"⚠️":x[1]===h?"👉":"📅"} ${v52DM(x[1])} ${esc(x[2])} <small class="muted">${x[3]}′</small></span><b><button class="ghost" data-lern="${x[0]}">✓</button></b></div>`;
+  el.innerHTML=`<div class="ckopf">🎓 Lernplan Februar<span>${V52_LERN.length-offen.length}/${V52_LERN.length}</span></div>`
+    +(faellig.length?faellig.map(zeile).join(""):`<div class="onote" style="margin:0">Nächster Block: ${v52DM(offen[0][1])} – ${esc(offen[0][2])}</div>`)
+    +`<details class="dd"><summary>Ganzer Plan</summary>${offen.map(zeile).join("")}</details>`;
+  el.querySelectorAll("button[data-lern]").forEach(b=>b.onclick=()=>{const l=store.get("lernplan:ok")||[]; l.push(b.dataset.lern); store.set("lernplan:ok",l); v52LernRender()})}
+
+/* --- Spesen (Fr–So) --- */
+const V52_SPESEN_START=["Adobe-Rechnung Oktober","Adobe-Rechnung November","Adobe-Rechnung Dezember","Klimaticket Dezember","Hotelrechnung St. Paul"];
+function v52SpesenRender(){const wd=new Date().getDay(); let el=$("v52spesen"); if(store.get("spesen:offen")==null) store.set("spesen:offen",V52_SPESEN_START);
+  const L=store.get("spesen:offen")||[]; if(![5,6,0].includes(wd)){if(el) el.remove(); return}
+  el=v52Card("v52spesen"); if(!el) return;
+  el.innerHTML=`<div class="ckopf">🧾 Spesen einreichen<span>${L.length} offen</span></div>`
+    +(L.length?L.map((x,i)=>`<div class="orow"><span>${esc(x)}</span><b><button class="ghost" data-sp="${i}">Eingereicht ✓</button></b></div>`).join(""):`<div class="onote" style="margin:0">Alles eingereicht ✓</div>`)
+    +`<div style="display:flex;gap:6px;margin-top:6px"><input id="v52spNeu" class="kg" style="font-size:16px;flex:1" placeholder="Neuer Posten (z. B. Hotel Wien Jänner)"><button class="ghost" id="v52spAdd" style="width:auto">＋</button></div>`;
+  el.querySelectorAll("button[data-sp]").forEach(b=>b.onclick=()=>{const l=store.get("spesen:offen")||[], x=l.splice(+b.dataset.sp,1)[0]; store.set("spesen:offen",l);
+    jarvisSend(`Notiz: Spesen eingereicht: ${x} (Datum ${v52DM(v52Heute())}). Bitte im Spesen-Sheet auf „ja“ setzen.`); try{v37Toast("✓ "+x+" an Jarvis gemeldet")}catch(e){} v52SpesenRender()});
+  $("v52spAdd").onclick=()=>{const v=$("v52spNeu").value.trim(); if(!v) return; const l=store.get("spesen:offen")||[]; l.push(v); store.set("spesen:offen",l); v52SpesenRender()}}
+
+/* --- Pflanzen gießen --- */
+function v52PflanzenFaellig(){const h=v52Heute(); return (store.get("pflanzen")||[]).filter(p=>!p.zuletzt||v52Add(p.zuletzt,p.tage)<=h)}
+function v52PflanzenRender(){const P=store.get("pflanzen")||[], F=v52PflanzenFaellig(); let el=$("v52giess");
+  if(F.length){el=v52Card("v52giess"); if(el){el.innerHTML=`<div class="ckopf">🪴 Gießen</div>`+F.map(p=>`<div class="orow"><span>${esc(p.name)} <small class="muted">alle ${p.tage} Tage</small></span><b><button class="ghost" data-gi="${esc(p.name)}">Gegossen ✓</button></b></div>`).join("")}}
+  else if(el) el.remove();
+  const m=v52Card("v52pflanzen","mehr"); if(m){m.innerHTML=`<div class="ckopf">🪴 Pflanzen</div>`
+    +(P.length?P.map((p,i)=>`<div class="orow"><span>${esc(p.name)} <small class="muted">alle ${p.tage} Tage${p.zuletzt?" · zuletzt "+v52DM(p.zuletzt):""}</small></span><b><button class="ghost" data-gi="${esc(p.name)}" style="width:auto">💧</button> <button class="ghost" data-pdel="${i}" style="width:auto">✕</button></b></div>`).join(""):`<div class="onote" style="margin:0">Noch keine Pflanzen eingetragen.</div>`)
+    +`<div style="display:flex;gap:6px;margin-top:6px"><input id="v52pfName" class="kg" style="font-size:16px;flex:2" placeholder="Pflanze"><input id="v52pfTage" class="kg" style="font-size:16px;flex:1" inputmode="numeric" placeholder="alle … Tage"><button class="ghost" id="v52pfAdd" style="width:auto">＋</button></div>`;
+    $("v52pfAdd").onclick=()=>{const n=$("v52pfName").value.trim(), t=parseInt($("v52pfTage").value,10); if(!n||!(t>0)){try{v37Toast("Name und Intervall in Tagen eingeben",true)}catch(e){} return}
+      const l=store.get("pflanzen")||[]; l.push({name:n,tage:t,zuletzt:v52Heute()}); store.set("pflanzen",l); v52PflanzenRender()};
+    m.querySelectorAll("button[data-pdel]").forEach(b=>b.onclick=()=>{const l=store.get("pflanzen")||[]; l.splice(+b.dataset.pdel,1); store.set("pflanzen",l); v52PflanzenRender()})}
+  document.querySelectorAll("button[data-gi]").forEach(b=>b.onclick=()=>{const l=store.get("pflanzen")||[]; l.forEach(p=>{if(p.name===b.dataset.gi) p.zuletzt=v52Heute()}); store.set("pflanzen",l); v52PflanzenRender()})}
+
+/* --- Lesen: Buch und Seite --- */
+function v52LesenRender(){const el=v52Card("v52lesen","fort"); if(!el) return; const L=store.get("lesen")||{}, log=L.log||[], h=v52Tag(), mo=v52Montag(h);
+  const vorWoche=log.filter(x=>x.d<mo).slice(-1)[0], dieseW=log.filter(x=>x.d>=mo), sw=dieseW.length?Math.max(0,dieseW[dieseW.length-1].s-(vorWoche?vorWoche.s:(L.start||0))):0;
+  el.innerHTML=`<div class="ckopf">📖 Lesen</div>`
+    +(L.buch?`<div class="orow"><span>${esc(L.buch)}</span><b>Seite ${L.seite||L.start||0}${L.seiten?" / "+L.seiten:""}</b></div>`
+      +(L.seiten?`<div style="height:6px;border-radius:3px;background:rgba(128,128,128,.25);margin:4px 0"><i style="display:block;height:6px;border-radius:3px;width:${Math.min(100,Math.round(100*(L.seite||0)/L.seiten))}%;background:var(--accent,#30d158)"></i></div>`:"")
+      +`<div class="orow"><span>Diese Woche</span><b>${sw} Seiten</b></div>`:`<div class="onote" style="margin:0">Trag dein aktuelles Buch ein – die Seite gibst du abends im Tagesabschluss an.</div>`)
+    +`<details class="dd"${L.buch?"":" open"}><summary>${L.buch?"Buch wechseln":"Buch eintragen"}</summary><input id="v52buch" class="kg" style="font-size:16px;margin:4px 0" placeholder="Titel (z. B. In Stahlgewittern)"><div style="display:flex;gap:6px"><input id="v52bS" class="kg" style="font-size:16px;flex:1" inputmode="numeric" placeholder="aktuelle Seite"><input id="v52bG" class="kg" style="font-size:16px;flex:1" inputmode="numeric" placeholder="Seiten gesamt"></div><button class="ghost" id="v52bOk" style="margin-top:6px">Speichern</button></details>`;
+  $("v52bOk").onclick=()=>{const b=$("v52buch").value.trim(); if(!b) return; const s=parseInt($("v52bS").value,10)||0, g=parseInt($("v52bG").value,10)||0;
+    store.set("lesen",{buch:b,start:s,seite:s,seiten:g||null,log:[]}); jarvisSend(`Notiz: Lese gerade „${b}“${g?` (${g} Seiten)`:""}, aktuell Seite ${s}.`); v52LesenRender(); v52AbschlussRender()}}
+
+
+/* --- Menü-Fix: Anker erst ins Bild holen, damit das Menü nie außerhalb liegt --- */
+const _v52menu=v42Menu; v42Menu=function(a,t,i){try{const r=a.getBoundingClientRect(); if(r.bottom>innerHeight-90||r.top<0) a.scrollIntoView({block:"center"})}catch(e){} return _v52menu(a,t,i)};
+/* --- Zusammenführen --- */
+function v52Alles(){[v52ScoreRender,v52AbschlussRender,v52NachholRender,v52StammRender,v52LernRender,v52SpesenRender,v52PflanzenRender,v52LesenRender].forEach(f=>{try{f()}catch(e){console.error("v52",e)}})}
+const _v52hero=heroRender; heroRender=function(){_v52hero(); v52Alles()};
+const _v52term=termineRender; termineRender=function(){_v52term(); try{v52ScoreRender();v52NachholRender()}catch(e){console.error("v52",e)}};
+const _v52pj=pjRender; pjRender=function(){_v52pj(); try{v52ScoreRender()}catch(e){}};
+setInterval(()=>{try{v52AbschlussRender();v52NachholRender()}catch(e){}},5*60000);
+try{v52Alles(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v52"}catch(e){console.error("v52",e)}
 
 </script>
 </body>
