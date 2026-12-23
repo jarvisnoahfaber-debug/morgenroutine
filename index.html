@@ -2989,7 +2989,7 @@ function k54Plan(T){T=T||tagMorgen();
   const vor=(P&&P.vorschlag)||([1,2].includes(wd)?"auto":"frei"), mittel=c.mittel||vor, routV=c.rout||"lang", rout=k54Dauer(routV);
   const erster=(P&&P.erster)||null, zuege=((P&&P.zuege)||[]).filter(z=>!z.ausfall), H=[], W=[];
   let ab=null, los=null, wach, zug=null;
-  if(mittel==="zug"){zug=zuege.find(x=>x.ab===c.zug)||zuege.find(x=>x.ab===E.zug)||null; ab=zug?zug.ab:(c.zug||E.zug);
+  if(mittel==="zug"){const zv=(P&&P.zug_vorschlag)||E.zug; zug=zuege.find(x=>x.ab===c.zug)||zuege.find(x=>x.ab===zv)||null; ab=zug?zug.ab:(c.zug||zv);
     los=k54M(ab)+((zug&&zug.vsp)||0)-E.weg-E.puffer; wach=los-rout;
     H.push(`🚆 Zug ${ab}${zug&&zug.an?" → an "+zug.an:""}${zug&&zug.vsp?` (+${zug.vsp} Min.)`:""} · losgehen <b>${k54F(los)}</b> (${E.weg} Min. zu Fuß + ${E.puffer} Puffer)`)}
   else if(mittel==="auto"){const t=(erster&&/^\d\d:\d\d$/.test(erster.zeit))?erster:{zeit:"09:00",titel:"Büro (Annahme, kein Termin)"};
@@ -2997,6 +2997,7 @@ function k54Plan(T){T=T||tagMorgen();
   else {wach=k54M(E.std)+(we?60:0);
     if(erster&&/^\d\d:\d\d$/.test(erster.zeit)){const sp=k54M(erster.zeit)-20-rout; if(sp<wach){wach=sp; H.push(`📍 Erster Termin ${k54E2(erster.zeit)} ${k54E2(erster.titel)} → spätestens ${k54F(sp)} aufstehen`)}}
     if(we&&wach>=k54M(E.std)+60) H.push("🛋️ Wochenende: eine Stunde später als sonst ist drin.")}
+  if(mittel!=="frei"){const mx=k54M(E.std)+(we?60:0); if(wach>mx){H.push(`🕖 Weg erst später – trotzdem normale Aufstehzeit ${k54F(mx)}, damit dein Rhythmus bleibt.`); wach=mx}}
   wach+=(c.delta||0);
   const avg=k54Schnitt(T); let frage=false;
   if(avg!=null){const d=wach-avg;
