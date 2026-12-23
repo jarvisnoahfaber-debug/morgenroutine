@@ -2817,6 +2817,146 @@ const _v52pj=pjRender; pjRender=function(){_v52pj(); try{v52ScoreRender()}catch(
 setInterval(()=>{try{v52AbschlussRender();v52NachholRender()}catch(e){}},5*60000);
 try{v52Alles(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v52"}catch(e){console.error("v52",e)}
 
+
+/* ========== v53: Rednertraining (Konzept „Jeden Abend besser sprechen“, 23.12.2026) ========== */
+const R53={
+  ziele:[["Tempo","Nach jedem Punkt eine Atempause."],["Deutlichkeit","Jede Endung ist hörbar."],["Freiheit","Höchstens drei Stichworte pro Minute."],["Wirkung","Ein Bild, eine Pause, ein starker Schlusssatz in jeder Rede."]],
+  kriterien:["Tempo und Pausen","Endungen und Deutlichkeit","Wenige Füllwörter","Freies Sprechen","Betonung und Wirkung","Ruhe und Sicherheit"],
+  atem:[["Bauchatmung","Hand auf den Bauch, durch die Nase ein, auf „sss“ 15–20 Sek. gleichmäßig aus. Fünfmal."],["Summen","Eine Minute locker auf „mmm“, Kiefer und Schultern weich."],["Lippenflattern","Ton dabei langsam auf und ab gleiten lassen."],["Tragende Stimme","„Meine Damen und Herren“ zu einem Punkt am anderen Ende des Raums. Mehr Klang, kein Schreien."]],
+  saetze:[["B, P","Blaukraut bleibt Blaukraut und Brautkleid bleibt Brautkleid."],["K, P, T","Der Cottbuser Postkutscher putzt den Cottbuser Postkutschkasten."],["Z, W","Zwischen zwei Zwetschgenzweigen zwitschern zwei Schwalben."],["F, Sch","Fischers Fritz fischt frische Fische."],["S, Sch","Selbstständige schätzen schlüssige Schlusssätze."],["R, T","Rechtsstaatliche Regeln regeln regionale Rechte."],["Lange Wörter","Verfassungsgerichtshof, Volksbefragung, Aufenthaltsrecht, Selbstbestimmungsrecht, Wirtschaftsprüfung."]],
+  rsaetze:["Rudi rudert ruhig am rechten Rand.","Drei Tiroler tragen treu die Tracht.","Unsere Regierung braucht Rückgrat, Respekt und klare Regeln.","Freiheit braucht Verantwortung, Recht braucht Ordnung.","Mein Vater war früher immer hier."],
+  rwoerter:[["Wortanfang – deutlich","Recht, Rede, Rat, Regierung, Rückgrat"],["Nach Konsonant – kurz, klar","Freiheit, Tradition, Österreich, sprechen, Kraft"],["Zwischen Vokalen – leicht","Tirol, Ehre, fahren, Europa, Lehre"],["Nach kurzem Vokal – leicht hörbar","stark, Kirche, Wort, Arbeit, Berg"],["Wortende – fast ein kurzes A","Vater, Mutter, mehr, wir, Tür"]],
+  laute:[["A","Mund weit öffnen, hell statt dumpf","Am Abend sagt Vater klare Tatsachen."],["E, Ä","„Ehre“ eng, „ändern“ offen","Jeder ehrliche Mensch lebt gerne ernst."],["I","Lippen breit, langes I wirklich lang","Wir lieben die Wiesen im tiefen Tirol."],["O, U","Lippen rund nach vorne","Ohne Mut und Ordnung ruht das Volk."],["Ö, Ü","Zunge wie bei E/I, Lippen rund","Schöne Hügel grüßen müde Söhne."],["Ei, Au, Eu","beide Teile hörbar","Freie Leute bauen heute auch zu zweit."],["B und P","P mit Luftstoß, B ohne","Die Partei bittet Bauern persönlich um Beiträge."],["D und T","T mit Luftstoß, D weich","Tausend Tiroler danken dir für deine Tat."],["G und K","K hart, aber ohne Kratzen","Kluge Gegner kennen gute Gründe."],["F und W","Zähne an die Unterlippe","Wer viel verspricht, verfehlt oft die Wahrheit."],["S und Z","S scharf, Z immer als „ts“","Zehn Sätze sitzen sicher zu jeder Zeit."],["Sch, St, Sp","„scht“/„schp“ nur am Silbenanfang","Starke Sprache steht fest auf festem Stein."],["Ch","weich in „ich“, hinten in „Buch“","Ich möchte euch nicht nochmals nachts wachrufen."],["H","hörbar hauchen","Hinter hohen Häusern hört Hans Hunde heulen."],["L","Zungenspitze hinter die Schneidezähne","Viele alte Schulen fehlen im ländlichen Tal."],["M, N, Ng","Klang in der Nase, „ng“ ohne G","Junge Menschen singen lange und nehmen Anteil."],["J","weich, nicht wie „dsch“","Ja, jeder Jäger jubelt jedes Jahr."]],
+  texte:{1:["Endungen und Ruhe","Wir reden oft, / um eine Pause zu vermeiden. // Dabei brauchen Menschen Zeit, / um zu hören, / zu verstehen / und zu urteilen. // Wer ruhig spricht, / wirkt nicht langsam. // Er zeigt, / dass seine Worte Gewicht haben."],
+    2:["Nachrichtenton","Der Gemeinderat hat gestern Abend / über den Ausbau der Straße beraten. // Nach zweistündiger Debatte / wurde der Antrag vertagt. // Offen sind noch die Kosten, / der Zeitplan / und die Zustimmung der Anrainer. // Eine Entscheidung / soll im Frühjahr fallen."],
+    3:["Erzählen mit Bildern","Es ist fünf Uhr früh. // Im Tal liegt Nebel, / über den Gipfeln wird es hell. // Unter den Schuhen knirscht der Schnee, / sonst hört man nichts. // Nach der letzten Kehre / bleibt er stehen. // Vor ihm / das ganze Land. // Und für einen Moment / ist alles still."],
+    4:["Zahlen und Daten","Am 5. September 1946 / unterzeichneten Österreich und Italien / den Pariser Vertrag. // 1960 und 1961 / befasste sich die Generalversammlung der Vereinten Nationen mit Südtirol. // 1972 / trat das Zweite Autonomiestatut in Kraft. // 1992 / wurde der Streit vor den Vereinten Nationen formell beigelegt. // Die Verantwortung / ist geblieben."],
+    5:["Politische Rede","Heimat ist kein Wort für Sonntagsreden. // Heimat / ist die Sprache, die wir sprechen. / Es sind die Vereine, die uns tragen. / Und es sind die Menschen, / die in der Früh aufstehen / und dieses Land am Laufen halten. // Für sie machen wir Politik. // Nicht irgendwann. / Nicht irgendwo. // Hier. / Und jetzt."],
+    6:["Lange Sätze","Wer eine Rede hält, / die nicht nur gehört, / sondern auch behalten werden soll, / der muss sich vorher entscheiden, / welchen einen Satz / die Menschen am nächsten Morgen / noch wissen sollen. // Alles andere / dient diesem einen Satz."]},
+  themen:["Warum Tradition kein Stillstand ist","Was Freiheit mit Verantwortung zu tun hat","Warum junge Leute in die Politik gehören","Was Südtirol uns angeht","Warum Leistung sich lohnen muss","Mehr direkte Demokratie: ja, aber wie?","Was ein guter Verein kann","Ein Buch, das jeder lesen sollte","Warum Pünktlichkeit Höflichkeit ist","Was ich mit 18 gerne gewusst hätte"],
+  angriffe:["„Ihr schürt doch nur Angst.“","„Mit 25 fehlt Ihnen jede Lebenserfahrung.“","„Heimat ist ein Begriff von gestern.“","„Ihr habt keine Lösungen, nur Parolen.“","„Südtirol geht Österreich nichts mehr an.“","„Ohne Zuwanderung bricht alles zusammen.“","„Mit euch will niemand zusammenarbeiten.“","„Sie weichen meiner Frage aus.“"],
+  // Wochentag (0=So … 6=Sa): [Text, Titel, A, B]
+  plan:{1:[1,"Spontanrede","3 Themen, je 1 Minute. 10 Sek. Bedenkzeit. Aufbau: These – Grund – Beispiel – Schluss.","5 Themen, je 1 Minute. 10 Sek. Bedenkzeit. Aufbau: These – Grund – Beispiel – Schluss."],
+    2:[2,"Stadler + Angriffe parieren","Stadler: 3 konkrete Fälle, nach jedem dieselbe Frage, Antwort in höchstens 3 Wörtern. Dann 2 Angriffe parieren.","Stadler (4 Min.), dann 5 Angriffe parieren (4 Min.)."],
+    3:[3,"Haider-Technik: Redebausteine","5 Redebausteine zu je 45 Sek., nur mit Stichworten. Einmal absichtlich den Faden „verlieren“: Pause – letzten Gedanken in einem Satz wiederholen – nächstes Stichwort.","5 Bausteine (4 Min.), dann dieselben in neuer Reihenfolge ohne Zettel (4 Min.). Einmal den Faden-Notfall üben: Pause – letzter Gedanke in einem Satz – weiter."],
+    4:[4,"Schmidt: Kamera","5 Fragen in die Kamera. Vor jeder Antwort 2 Sek. Pause, der erste Satz ist die Antwort.","Schmidt (5 Min.), dann eine Botschaft in 60, 30 und 15 Sekunden (3 Min.)."],
+    5:[5,"Strauß: ein Bild","Ein Bild für dein Thema, 2 Minuten durchhalten. Dann 2 Einstiege (Bild, Frage oder Behauptung).","Strauß (4 Min., zwei Durchgänge), dann 2 Einstiege und 2 Schlüsse (4 Min.). Keine Einleitung über dich, letzter Satz steht wörtlich fest."],
+    6:[6,"Gegenargument widerlegen","Stärkstes Gegenargument widerlegen: leise beginnen, langsam steigern.","Gegenseite 2 Minuten fair vertreten, dann widerlegen: leise beginnen, in drei Stufen steigern, ruhig enden."],
+    0:[0,"Bismarck: ein Kernsatz","Einen Kernsatz mit höchstens 8 Wörtern schleifen (3 Min.). Dann 2 Minuten Rede, die auf ihn zuläuft.","Kernsatz schleifen (4 Min.), dann 4 Minuten Rede am Stück."]},
+  betonung:["Betonung wandern lassen: „Wir stehen zu unserem Wort.“ – fünfmal, jedes Mal ein anderes Wort betonen.","Drei Haltungen: Text 5 ruhig, kämpferisch und fast leise lesen.","Stille aushalten: vor dem wichtigsten Satz zwei volle Sekunden warten."]
+};
+const R53_DAUER={A:{r_atem:120,r_laut:180,r_lesen:240,r_fokus:300,r_notiz:60},B:{r_atem:240,r_laut:300,r_lesen:420,r_beton:240,r_fokus:480,r_notiz:120}};
+const r53Tag=()=>isoLocal(new Date(Date.now()-4*3600e3)).slice(0,10);
+const r53Idx=n=>{const d=Math.floor((new Date(r53Tag()+"T12:00")-new Date("2026-12-23T12:00"))/864e5); return ((d%n)+n)%n};
+function r53Woche(){let s=store.get("redner:start"); if(!s){s=r53Tag(); store.set("redner:start",s)} const w=Math.floor((new Date(r53Tag()+"T12:00")-new Date(s+"T12:00"))/864e5/7); return {nr:w+1, ziel:R53.ziele[w%4]}}
+function r53Modus(){const o=store.get("redner:modus-"+r53Tag()); if(o==="A"||o==="B") return o; return [1,3,6].includes(new Date(Date.now()-4*3600e3).getDay())?"B":"A"}
+function r53Event(){try{const T=(TERMINE&&TERMINE.termine)||[]; return T.find(t=>/\b(rede|ansprache|begrüßung|grußwort|vortrag|podium|interview|präsentation|diskussion)\b/i.test(t.titel||""))}catch(e){return null}}
+const r53E=s=>esc(String(s));
+const r53Text=s=>r53E(s).replace(/ \/\/ /g,' <b style="color:var(--accent,#0a84ff)">//</b><br>').replace(/ \/ /g,' <span style="color:var(--accent,#0a84ff)">/</span> ');
+
+/* Schritte (dynamisch) */
+PHASEN.unshift(["reden","🎤","Reden"]);
+const r53Schritt=(id,i,t)=>({ph:"reden",i,t,get x(){return ""},get d(){return (R53_DAUER[r53ModusAkt()]||{})[id]||0},get timer(){return (R53_DAUER[r53ModusAkt()]||{})[id]||0}});
+function r53ModusAkt(){return (S&&/^redner/.test(S.v))?S.v.slice(6):r53Modus()}
+Object.assign(SCHRITT,{r_atem:r53Schritt("r_atem","🫁","Atem und Stimme"),r_laut:r53Schritt("r_laut","👄","Aussprache und R"),r_lesen:r53Schritt("r_lesen","📖","Vorlesen auf Hochdeutsch"),
+  r_beton:r53Schritt("r_beton","🎚️","Pause und Betonung"),r_fokus:r53Schritt("r_fokus","🎯","Schwerpunkt des Tages"),r_notiz:r53Schritt("r_notiz","🎙️","Aufnahme an Jarvis"),
+  r_woche:{ph:"reden",i:"📊",t:"Sonntag: Wochen-Check Rhetorik",get x(){return "Vergleichsvideo, fester Wochentext, Bewertung."},d:420,timer:0}});
+function r53Steps(m){let ids=m==="B"?["r_atem","r_laut","r_lesen","r_beton","r_fokus","r_notiz"]:["r_atem","r_laut","r_lesen","r_fokus","r_notiz"];
+  if(new Date(Date.now()-4*3600e3).getDay()===0) ids=ids.filter(x=>x!=="r_lesen"&&x!=="r_notiz").concat("r_woche"); /* Sonntag: Wochentext + Aufnahme stecken im Wochen-Check */
+  return ids.map(id=>({k:"schritt",id}))}
+const _r53b0=build0;
+build0=function(v){if(/^redner[AB]$/.test(v)) return r53Steps(v.slice(6)); const st=_r53b0(v); if(v==="abend") st.unshift(...r53Steps(r53Modus())); return st};
+
+/* Inhalte je Schritt */
+function r53Plain(id){const h=document.createElement("div"); h.innerHTML=r53Html(id); return h.textContent.replace(/\s+/g," ").trim().slice(0,400)}
+function r53Html(id){const m=r53ModusAkt(), wd=new Date(Date.now()-4*3600e3).getDay(), W=r53Woche(), P=R53.plan[wd], ev=r53Event();
+  const kopf=`<div class="onote" style="margin:0 0 8px">Variante ${m} · Woche ${W.nr}: <b>${W.ziel[0]}</b> – ${W.ziel[1]}${new Date().getHours()>=22?"<br>🌙 Spät dran: halblaut üben, gleiche Technik.":""}</div>`;
+  const li=a=>`<div class="olist">${a.map(x=>`<div class="orow"><span>${x}</span></div>`).join("")}</div>`;
+  if(id==="r_atem"){const a=m==="B"?R53.atem:[R53.atem[r53Idx(2)],R53.atem[2+r53Idx(2)]]; return kopf+li(a.map(x=>`<b>${x[0]}</b><br><small>${x[1]}</small>`))+`<div class="onote muted">Bei Kratzen oder Druck im Hals aufhören.</div>`}
+  if(id==="r_laut"){const L=R53.laute[r53Idx(R53.laute.length)], S2=m==="B"?R53.saetze:[R53.saetze[r53Idx(7)],R53.saetze[(r53Idx(7)+3)%7]], rw=R53.rwoerter[r53Idx(5)];
+    return kopf+`<div class="small muted">Jeden Satz dreimal: langsam-übertrieben, geflüstert, normal.</div>`+li(S2.map(x=>`<small class="muted">${x[0]}</small><br>${r53E(x[1])}`))
+      +`<div class="small muted" style="margin-top:8px">Laut des Tages: <b>${L[0]}</b> – ${r53E(L[1])}</div>`+li([r53E(L[2])])
+      +`<div class="small muted" style="margin-top:8px">Das R (${m==="B"?"2 Min.":"1 Min."}) · ${rw[0]}</div>`+li([r53E(rw[1]),r53E(R53.rsaetze[r53Idx(5)])])
+      +(m==="B"?`<div class="onote muted">Dazu „pa-ta-ka“ und „ba-da-ga“, je 20 Sek., gleichmäßig statt schnell.</div>`:"")}
+  if(id==="r_lesen"){const n=P[0]||((r53Idx(6))+1), T=R53.texte[n];
+    return kopf+`<div class="small muted">Text ${n}: ${T[0]} · 1) still lesen 2) langsam, überdeutlich 3) Redetempo${m==="B"?" 4) wegschauen und frei erzählen":""}</div>`
+      +`<div class="card" style="margin:8px 0;padding:12px;font-size:19px;line-height:1.6">${r53Text(T[1])}</div><div class="onote muted">/ kurze Pause · // Atempause · Endungen deutlich: haben, gehen, nicht, ist, und.</div>`}
+  if(id==="r_beton") return kopf+li(R53.betonung.map(r53E));
+  if(id==="r_fokus"){if(ev) return kopf+`<div class="onote">🎤 Heute im Kalender: <b>${r53E(ev.titel)}</b>${ev.zeit?" ("+r53E(ev.zeit)+")":""} – Schwerpunkt ist heute diese echte Rede.</div>`
+      +li(["Kernsatz mit höchstens 8 Wörtern festlegen","3 Bausteine à 45 Sek. mit Stichworten","Einstieg (Bild, Frage oder Behauptung) und Schlusssatz wörtlich","Einmal komplett laut durchsprechen, Stille vor dem ersten Satz"]);
+    let extra=""; if(wd===1){const t=[0,1,2,3,4].map(k=>R53.themen[(r53Idx(10)+k*3)%10]).slice(0,m==="B"?5:3); extra=li(t.map(x=>"🎲 "+r53E(x)))}
+    if(wd===2){const a=[0,1,2,3,4].map(k=>R53.angriffe[(r53Idx(8)+k*3)%8]).slice(0,m==="B"?5:2); extra=li(a.map(x=>"⚔️ "+r53E(x)))+`<div class="onote muted">Muster: Pause – „Die Frage ist berechtigt.“ – „Entscheidend ist aber …“ – eigene Botschaft mit Beispiel. Nie auf die Person.</div>`}
+    if(wd===5) extra=`<div class="onote muted">Einstiege: Bild (eine Szene) · Frage (der Saal antwortet still) · Behauptung (ein Satz, der sitzt).</div>`;
+    return kopf+`<div style="font-weight:600;margin-bottom:4px">${r53E(P[1])}</div><div>${r53E(m==="B"?P[3]:P[2])}</div>`+extra}
+  if(id==="r_notiz") return kopf+`<div>Eine Minute frei zum heutigen Thema aufnehmen – als <b>Sprachnachricht an Jarvis</b>. Beginne mit dem Wort <b>„Rednertraining“</b>, dann misst Jarvis Wörter pro Minute (Ziel 110–140) und Füllwörter.</div>`
+      +`<div style="margin:10px 0"><a class="ghost" href="${JARVIS_LINK}" style="display:inline-block;padding:8px 14px;border-radius:999px;text-decoration:none">🎙️ Jarvis öffnen</a></div><div class="onote muted">Dazu eine Zeile Notiz: Was war heute besser, was nicht?</div>`;
+  if(id==="r_woche") return r53WocheHtml();
+  return ""}
+
+/* Sonntag: Vergleichsvideo, fester Wochentext, Bewertung */
+function r53Videos(){let v=store.get("redner:videos"); if(!v){v=[{t:"Ewald Stadler, Nationalrat 18.11.2010",u:"https://www.youtube.com/results?search_query=Ewald+Stadler+Nationalrat+Rede+2010"}]; store.set("redner:videos",v)} return v}
+function r53WocheHtml(){const V=r53Videos(), v=V.length?V[r53Idx(7*V.length)%V.length]:null, d=r53Tag(), alt=(store.get("redner:bewertung")||[]).find(x=>x.d===d), w=alt?alt.w:[0,0,0,0,0,0];
+  return `<div class="small muted">1) Vergleichsvideo – 2 Min. ansehen, Pausen, Betonung und Lautstärke mitschreiben, 30 Sek. im selben Rhythmus mit eigenem Text, dann in deiner Stimme.</div>`
+    +(v?`<div style="margin:6px 0 10px"><a class="ghost" href="${r53E(v.u)}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border-radius:999px;text-decoration:none">▶ ${r53E(v.t)}</a></div>`:`<div class="onote">Noch keine Vergleichsvideos – unter Mehr → Rednertraining eintragen.</div>`)
+    +`<div class="small muted">2) Fester Wochentext (immer derselbe, damit du vergleichen kannst) – als Video aufnehmen und als Sprachnachricht „Rednertraining Wochentext“ an Jarvis:</div>`
+    +`<div class="card" style="margin:8px 0;padding:12px;font-size:18px;line-height:1.6">${r53Text(R53.texte[5][1])}</div>`
+    +`<div class="small muted">3) Bewertung 1 (schwach) bis 5 (sehr gut):</div>`
+    +R53.kriterien.map((k,i)=>`<div class="orow" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="flex:1">${k}</span><b style="display:flex;gap:4px">${[1,2,3,4,5].map(n=>`<button data-r53="${i}" data-n="${n}" style="width:30px;margin:0;padding:4px 0;border-radius:8px;${w[i]===n?"background:var(--accent,#0a84ff);color:#fff":""}" class="ghost">${n}</button>`).join("")}</b></div>`).join("")}
+function r53Bind(){document.querySelectorAll("button[data-r53]").forEach(b=>b.onclick=()=>{const d=r53Tag(), L=store.get("redner:bewertung")||[]; let e=L.find(x=>x.d===d);
+  if(!e){e={d,w:[0,0,0,0,0,0]}; L.push(e)} e.w[+b.dataset.r53]=+b.dataset.n; store.set("redner:bewertung",L); $("sText").innerHTML=r53WocheHtml(); r53Bind()})}
+
+/* Anzeige im Ablauf: reicher Inhalt, Timer startet von selbst */
+const _r53enter=enter;
+enter=function(i){_r53enter(i); try{const st=steps[S.idx]; if(!st||st.k!=="schritt"||!/^r_/.test(st.id)) return;
+  $("sText").style.whiteSpace="normal"; $("sText").innerHTML=r53Html(st.id); $("sTipp").classList.add("hidden");
+  if(/^redner/.test(S.v)) $("phasen").classList.add("hidden"); else $("phasen").style.gridTemplateColumns="repeat(5,1fr)";
+  if(st.id==="r_woche") r53Bind();
+  const sc=SCHRITT[st.id]; if(sc.timer&&!miniEnd){miniSek=sc.timer; $("miniZeit").textContent=`${sc.timer/60|0}:${pad(sc.timer%60)}`; setTimeout(()=>{try{if(steps[S.idx]===st&&!miniEnd) $("miniBtn").click()}catch(e){}},1200)}
+  if(st.id==="r_notiz"||st.id==="r_woche"){const d=r53Tag(), m=r53ModusAkt(); store.set("redner-"+d,{m,zeit:isoLocal(new Date())})}
+}catch(e){console.error("v53",e)}};
+
+/* Eigenständiger Start (Knopf) */
+const _r53fin=finish;
+finish=function(){if(!(S&&/^redner/.test(S.v))) return _r53fin();
+  clearInterval(timer); phase=""; wakeOff(); miniStop(); const end=new Date(), start=new Date(S.start), min=Math.max(1,Math.round((end-start)/60000)), m=S.v.slice(6);
+  store.set("redner-"+r53Tag(),{m,zeit:isoLocal(end)}); S.fertig=isoLocal(end); S.log=`Rednertraining ${m}; ${min} Min.`; save();
+  $("endSub").textContent=`${hm(start)}–${hm(end)} · ${min} Min. · Rednertraining ${m}`;
+  $("sum").innerHTML=`<div><span class="muted">🎯 Wochenziel</span><b>${r53Woche().ziel[0]}</b></div><div><span class="muted">🎤 Variante</span><b>${m==="B"?"voll (30 Min.)":"kurz (15 Min.)"}</b></div>`;
+  ["btnSend","btnCopy"].forEach(id=>{const e=$(id); if(e) e.classList.add("hidden")}); $("logText").textContent=S.log;
+  show("s-end"); say("Stark. Rednertraining erledigt.")};
+function r53Start(m){audioInit(); try{saveOpts()}catch(e){} say(`Rednertraining ${m==="B"?"voll":"kurz"}. Los geht's.`); startNew("redner"+m)}
+
+/* Karten: Routine (Start), Fortschritt (Verlauf), Mehr (Vergleichsvideos) */
+function r53Karten(){const d=r53Tag(), heute=store.get("redner-"+d), m=r53Modus(), W=r53Woche();
+  const rt=$("tabRoutine"); let el=$("r53start"); if(!el&&rt){el=document.createElement("div"); el.className="card"; el.id="r53start"; rt.insertBefore(el,rt.children[1]||null)}
+  if(el){el.innerHTML=`<div class="ckopf">🎤 Rednertraining<span>${heute?"heute erledigt ✓":"heute Abend: "+m}</span></div>`
+    +`<div class="onote" style="margin:0 0 8px">Woche ${W.nr}: <b>${W.ziel[0]}</b> – ${W.ziel[1]}</div>`
+    +`<div style="display:flex;gap:8px"><button class="primary" id="r53A" style="flex:1">Kurz · 15 Min.</button><button class="primary" id="r53B" style="flex:1">Voll · 30 Min.</button></div>`
+    +`<div class="small muted" style="margin-top:8px">Am Abend läuft es automatisch am Anfang der Abendroutine. Variante heute: <a href="#" id="r53tog">${m} – auf ${m==="A"?"B":"A"} wechseln</a></div>`;
+    $("r53A").onclick=()=>r53Start("A"); $("r53B").onclick=()=>r53Start("B");
+    $("r53tog").onclick=e=>{e.preventDefault(); store.set("redner:modus-"+d,m==="A"?"B":"A"); r53Karten(); try{heroRender()}catch(x){}}}
+  const f=$("tabFort"); let fc=$("r53fort"); if(f&&!fc){fc=document.createElement("div"); fc.className="card"; fc.id="r53fort"; f.appendChild(fc)}
+  if(fc){let n=0; const mo=new Date(Date.now()-4*3600e3); mo.setDate(mo.getDate()-((mo.getDay()+6)%7)); for(let i=0;i<7;i++){const x=new Date(mo); x.setDate(mo.getDate()+i); if(store.get("redner-"+isoLocal(x).slice(0,10))) n++}
+    const B=store.get("redner:bewertung")||[], first=B[0], last=B[B.length-1];
+    fc.innerHTML=`<div class="ckopf">🎤 Rednertraining<span>${n}/7 diese Woche</span></div><div class="onote" style="margin:0 0 6px">Woche ${W.nr}: ${W.ziel[0]}</div>`
+      +(last?R53.kriterien.map((k,i)=>`<div class="orow" style="display:flex;justify-content:space-between"><span>${k}</span><b>${first&&first!==last&&first.w[i]?first.w[i]+" → ":""}${last.w[i]||"–"}</b></div>`).join("")
+        +(B.length>=4?(()=>{const i=last.w.indexOf(Math.min(...last.w.filter(x=>x>0)));return i>=0?`<div class="onote">Nächstes Ziel: <b>${R53.kriterien[i]}</b> (schwächster Wert)</div>`:""})():"")
+       :`<div class="onote muted" style="margin:0">Bewertung kommt am Sonntag im Wochen-Check.</div>`)}
+  const mh=$("tabMehr"); let mc=$("r53videos"); if(mh&&!mc){mc=document.createElement("div"); mc.className="card"; mc.id="r53videos"; mh.appendChild(mc)}
+  if(mc){const V=r53Videos(); mc.innerHTML=`<div class="ckopf">🎤 Vergleichsvideos (Rednertraining)</div>`
+    +V.map((v,i)=>`<div class="orow" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="flex:1"><a href="${r53E(v.u)}" target="_blank" rel="noopener">${r53E(v.t)}</a></span><b><button class="ghost" data-r53del="${i}" style="width:auto;margin:0;padding:4px 10px">✕</button></b></div>`).join("")
+    +`<input id="r53vT" class="kg" style="font-size:16px;margin:6px 0 4px" placeholder="Titel (z. B. Strauß, Passau 1986)"><div style="display:flex;gap:6px"><input id="r53vU" class="kg" style="font-size:16px;flex:1" placeholder="Link (YouTube …)"><button class="ghost" id="r53vAdd" style="width:auto">＋</button></div>`;
+    $("r53vAdd").onclick=()=>{const t=$("r53vT").value.trim(), u=$("r53vU").value.trim(); if(!t||!/^https?:\/\//.test(u)){try{v37Toast("Titel und Link (https://…) eingeben",true)}catch(e){} return} const L=r53Videos(); L.push({t,u}); store.set("redner:videos",L); r53Karten()};
+    mc.querySelectorAll("button[data-r53del]").forEach(b=>b.onclick=()=>{const L=r53Videos(); L.splice(+b.dataset.r53del,1); store.set("redner:videos",L); r53Karten()})}}
+
+/* Tagesabschluss: Rednertraining mitmelden */
+const _r53send=jarvisSend;
+jarvisSend=function(z,...r){try{if(/^Notiz: Tagesabschluss /.test(z)){const x=store.get("redner-"+r53Tag()); z=z.replace(/; Score /,`; Rednertraining ${x?(x.m==="B"?"voll (B)":"kurz (A)"):"nein"}; Score `)}}catch(e){} return _r53send(z,...r)};
+
+const _r53tab=v35Tab; v35Tab=function(t){_r53tab(t); if(t==="fort"||t==="routine"||t==="mehr") try{r53Karten()}catch(e){}};
+const _r53hero=heroRender; heroRender=function(){_r53hero(); try{r53Karten()}catch(e){console.error("v53",e)}};
+try{r53Karten(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v53"}catch(e){console.error("v53",e)}
+
 </script>
 </body>
 </html>
