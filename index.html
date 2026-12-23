@@ -2957,6 +2957,254 @@ const _r53tab=v35Tab; v35Tab=function(t){_r53tab(t); if(t==="fort"||t==="routine
 const _r53hero=heroRender; heroRender=function(){_r53hero(); try{r53Karten()}catch(e){console.error("v53",e)}};
 try{r53Karten(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v53"}catch(e){console.error("v53",e)}
 
+/* ========== v54: Alltag – Morgen planen, Licht, Wochenfokus, Kaltdusche, Podcast (23.12.2026) ========== */
+const K54_PODS=["Geschichten aus der Geschichte","Was bisher geschah","Terra X History","Alles Geschichte – Der History-Podcast","Eine Stunde History","GEO Epoche"];
+const k54Url=n=>"https://open.spotify.com/search/"+encodeURIComponent(n)+"/podcastAndEpisodes";
+const k54Tag=()=>isoLocal(new Date(Date.now()-4*3600e3)).slice(0,10);   /* „Abend-Tag“ (bis 4 Uhr früh) */
+const k54Kal=()=>isoLocal(new Date()).slice(0,10);                        /* echtes Datum (Morgen) */
+const k54M=s=>{const m=/^(\d{1,2}):(\d\d)/.exec(String(s||"")); return m?(+m[1])*60+(+m[2]):null};
+const k54F=m=>{m=Math.round(m); m=((m%1440)+1440)%1440; return `${pad(m/60|0)}:${pad(m%60)}`};
+const k54E2=s=>esc(String(s==null?"":s)).replace(/"/g,"&quot;");
+const k54Add=(d,n)=>{const x=new Date(d+"T12:00"); x.setDate(x.getDate()+n); return isoLocal(x).slice(0,10)};
+const k54WT=d=>["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(d+"T12:00").getDay()];
+const k54DM=d=>d.slice(8,10)+"."+d.slice(5,7)+".";
+function k54E(){const e=einst(); return {zug:e.k54zug||"07:14",weg:e.k54weg??25,puffer:e.k54puffer??3,auto:e.k54auto??60,std:e.k54std||"07:00",warm:e.k54warm??4}}
+function k54Pod(){return store.get("k54:pod")||K54_PODS[0]}
+
+/* --- Plan von Jarvis (verschlüsselt wie die Termine, Zeile „plan_enc“) --- */
+let K54P=null;
+async function k54PlanLaden(){const k=store.get("tkey"), e=OUTFIT&&OUTFIT.plan_enc;
+  if(!k||!e){K54P=null; return}
+  try{const [iv,b]=e.split(":"); const key=await crypto.subtle.importKey("raw",b64(k),"AES-CBC",false,["decrypt"]);
+    const pt=await crypto.subtle.decrypt({name:"AES-CBC",iv:Uint8Array.from(iv.match(/../g).map(h=>parseInt(h,16)))},key,b64(b));
+    K54P=JSON.parse(new TextDecoder().decode(pt))}catch(err){K54P=null}}
+const _k54tl=termineLaden;
+termineLaden=async function(){const r=await _k54tl(); try{await k54PlanLaden()}catch(e){} try{k54Karten()}catch(e){} return r};
+
+/* --- Rechnen: Aufstehen und Schlafen für einen Tag T --- */
+function k54Dauer(v){try{return dauerMin(v==="kurz"?"kurz":"lang")}catch(e){return 50}}
+function k54Schnitt(T){const L=[]; for(let i=1;i<=7;i++){const w=store.get("wach-"+k54Add(T,-i)); if(typeof w==="number") L.push(w)} return L.length>=3?Math.round(L.reduce((a,b)=>a+b,0)/L.length):null}
+function k54Plan(T){T=T||tagMorgen();
+  const P=(K54P&&K54P.datum===T)?K54P:null, c=store.get("plan:"+T)||{}, E=k54E(), wd=new Date(T+"T12:00").getDay(), we=wd===0||wd===6;
+  const vor=(P&&P.vorschlag)||([1,2].includes(wd)?"auto":"frei"), mittel=c.mittel||vor, routV=c.rout||"lang", rout=k54Dauer(routV);
+  const erster=(P&&P.erster)||null, zuege=((P&&P.zuege)||[]).filter(z=>!z.ausfall), H=[], W=[];
+  let ab=null, los=null, wach, zug=null;
+  if(mittel==="zug"){zug=zuege.find(x=>x.ab===c.zug)||zuege.find(x=>x.ab===E.zug)||null; ab=zug?zug.ab:(c.zug||E.zug);
+    los=k54M(ab)+((zug&&zug.vsp)||0)-E.weg-E.puffer; wach=los-rout;
+    H.push(`🚆 Zug ${ab}${zug&&zug.an?" → an "+zug.an:""}${zug&&zug.vsp?` (+${zug.vsp} Min.)`:""} · losgehen <b>${k54F(los)}</b> (${E.weg} Min. zu Fuß + ${E.puffer} Puffer)`)}
+  else if(mittel==="auto"){const t=(erster&&/^\d\d:\d\d$/.test(erster.zeit))?erster:{zeit:"09:00",titel:"Büro (Annahme, kein Termin)"};
+    los=k54M(t.zeit)-E.auto; ab=k54F(los); wach=los-rout; H.push(`🚗 ${k54E2(t.zeit)} ${k54E2(t.titel)} → losfahren <b>${ab}</b> (${E.auto} Min. Vorlauf)`)}
+  else {wach=k54M(E.std)+(we?60:0);
+    if(erster&&/^\d\d:\d\d$/.test(erster.zeit)){const sp=k54M(erster.zeit)-20-rout; if(sp<wach){wach=sp; H.push(`📍 Erster Termin ${k54E2(erster.zeit)} ${k54E2(erster.titel)} → spätestens ${k54F(sp)} aufstehen`)}}
+    if(we&&wach>=k54M(E.std)+60) H.push("🛋️ Wochenende: eine Stunde später als sonst ist drin.")}
+  wach+=(c.delta||0);
+  const avg=k54Schnitt(T); let frage=false;
+  if(avg!=null){const d=wach-avg;
+    if(d>30&&!c.okSpaet){frage=true; W.push(`Das ist ${d} Min. später als dein Schnitt (Ø ${k54F(avg)}). Brauchst du den Schlaf, oder lieber regelmäßig bleiben?`)}
+    else if(d<-30) W.push(`Früher als dein Schnitt (Ø ${k54F(avg)}) – heute konsequent rechtzeitig ins Bett.`)}
+  const bett=wach-480, wachTs=new Date(T+"T00:00").getTime()+wach*60000, moegl=Math.round((wachTs-Date.now())/60000);
+  if(moegl<480&&moegl>0) W.push(`${moegl<420?"⚠️ ":""}8 Stunden gehen sich nicht mehr aus – höchstens ${moegl/60|0} h ${pad(moegl%60)} min. Jetzt zügig ins Bett.`);
+  if(P&&P.hinweis) H.push(k54E2(P.hinweis));
+  return {T,P,c,E,wd,we,vor,mittel,routV,rout,erster,zuege,zug,ab,los,wach,bett,avg,frage,H,W,moegl,termine:(P&&P.termine)||[]}}
+function k54Merken(T,patch){const c=Object.assign(store.get("plan:"+T)||{},patch||{}); store.set("plan:"+T,c);
+  const p=k54Plan(T); Object.assign(c,{wach:p.wach,bett:p.bett,ab:p.ab,los:p.los,m:p.mittel}); store.set("plan:"+T,c); return p}
+function k54PlanText(p){const L={zug:"Zug",auto:"Auto",frei:"kein Weg"}[p.mittel]; const pod=(p.c.pod||k54Pod());
+  return `Notiz: Plan ${k54DM(p.T)}: ${L}${p.ab?" "+p.ab:""} · Aufstehen ${k54F(p.wach)} · Bett ${k54F(p.bett)} · Routine ${p.routV} · Podcast: ${pod}`}
+function k54Senden(T,still){const p=k54Merken(T), t=k54PlanText(p), c=store.get("plan:"+T)||{};
+  if(c.gesendet===t){if(!still) try{v37Toast("✓ Plan steht schon")}catch(e){} return}
+  c.gesendet=t; store.set("plan:"+T,c); jarvisSend(t)}
+
+/* --- Schritte am Abend --- */
+PHASEN.unshift(["planen","🗓️","Morgen"]);
+Object.assign(SCHRITT,{
+  p_licht:{ph:"planen",i:"💡",t:"Licht runter",x:"Deckenlicht aus – nur Stehlampe oder warmes, gedimmtes Licht. Am Handy läuft Night Shift ab 21:00. Ab jetzt keine helle Beleuchtung mehr.",d:10},
+  p_morgen:{ph:"planen",i:"🗓️",t:"Morgen planen",x:"",d:90},
+  p_fokus:{ph:"planen",i:"🎯",t:"Wochenfokus für die neue Woche",x:"",d:150},
+  p_check:{ph:"planen",i:"📍",t:"Wochenfokus – Zwischenstand",x:"",d:60}});
+function k54AbendIds(){const wd=new Date(Date.now()-4*3600e3).getDay(); return ["p_licht","p_morgen",...(wd===0?["p_fokus"]:[]),...(wd===3?["p_check"]:[])]}
+
+/* --- Morgen: Podcast, Licht, Kaltdusche --- */
+Object.assign(CHECK,{
+  podcast:{n:"Podcast starten",e:"🎧",c:"",d:20},
+  lampe:{n:"Tageslichtlampe an",e:"☀️",c:"Seitlich auf Augenhöhe, 20–30 Minuten – sie läuft während Flow und Frühstück einfach mit.",d:15},
+  losgehen:{n:"Zu Fuß zum Bahnhof",e:"🚶",get c(){const p=store.get("plan:"+k54Kal())||{}; return p.los!=null?`Losgehen um ${k54F(p.los)} für den ${p.ab}. ${k54E().weg} Minuten zu Fuß – das ist dein Tageslicht. Der Podcast läuft einfach weiter.`:"Zu Fuß zum Bahnhof – das ist dein Tageslicht."},d:10}});
+function k54KaltStart(){let s=store.get("kalt:start"); if(!s){s=k54Kal(); store.set("kalt:start",s)} return s}
+function k54KaltWoche(){const s=store.get("kalt:start")||k54Kal(); return Math.max(0,Math.floor((new Date(k54Kal()+"T12:00")-new Date(s+"T12:00"))/864e5/7))+1}
+function k54KaltZiel(){const w=k54KaltWoche(); return w===1?15:w===2?30:60}
+function k54Seg(){const E=k54E(), z=k54KaltZiel(), st=z<=15?5:10, seg=[];
+  for(let m=E.warm;m>=1;m--) seg.push([m===E.warm?`Warm duschen. Noch ${m} ${m===1?"Minute":"Minuten"} bis kalt.`:`Noch ${m} ${m===1?"Minute":"Minuten"} bis kalt.`,60]);
+  seg.push(["Jetzt kalt!",st]); for(let t=st;t<z;t+=st) seg.push([`${t} Sekunden.`,st]); return seg}
+(function(){const d=CHECK.dusche; if(!d) return;
+  Object.defineProperty(d,"timer",{configurable:true,get(){return k54Seg()}});
+  Object.defineProperty(d,"c",{configurable:true,get(){const E=k54E(); return `Handy draußen lassen, Start antippen, dann rein. Warm ${E.warm} Min. – ich sage die Minuten an. Dann kalt: Ziel ${k54KaltZiel()} Sek. (Woche ${Math.min(k54KaltWoche(),3)}${k54KaltWoche()>3?"+":""}), ich zähle mit. Danach nach Gefühl.`}});
+  d.d=Math.max(d.d||360,k54E().warm*60+120)})();
+function k54KaltLog(s,manuell){const L=(store.get("kalt")||[]).filter(x=>x.d!==k54Kal()); L.push({d:k54Kal(),s,z:k54KaltZiel(),m:!!manuell}); store.set("kalt",L.slice(-120));
+  try{v37Toast(`🧊 Kalt: ${s} Sek. gespeichert`)}catch(e){}}
+
+const _k54b0=build0;
+build0=function(v){const st=_k54b0(v);
+  if(v==="abend") st.unshift(...k54AbendIds().map(id=>({k:"schritt",id})));
+  if(v==="kurz"||v==="lang"){const p=store.get("plan:"+k54Kal())||{};
+    const fe=st.findIndex(x=>x.k==="ex"); st.splice(fe>=0?fe:st.length,0,{k:"check",id:"podcast"});
+    if(p.m==="zug") st.push({k:"check",id:"losgehen"});
+    else {const w=st.findIndex(x=>x.id==="wasser"); st.splice(w>=0?w+1:1,0,{k:"check",id:"lampe"})}}
+  return st};
+
+/* Aufstehzeit merken (= Start der Morgenroutine) */
+const _k54sn=startNew;
+startNew=function(v){if((v==="kurz"||v==="lang")&&store.get("wach-"+k54Kal())==null){const n=new Date(); store.set("wach-"+k54Kal(),n.getHours()*60+n.getMinutes())}
+  if(v==="kurz"||v==="lang") k54KaltStart(); return _k54sn(v)};
+
+/* Podcast-Modus: im Flow nur Töne, keine Ansagen (damit der Podcast weiterläuft) */
+const k54PM=()=>!!store.get("k54:pm-"+k54Kal());
+const _k54say=say;
+say=function(t){try{if(S&&(S.v==="kurz"||S.v==="lang")&&k54PM()){const st=steps[S.idx]; if(st&&st.k==="ex") return}}catch(e){} return _k54say(t)};
+
+/* Kaltdusche: Ende des Timers = Ziel geschafft */
+const _k54ct=cminiTick;
+cminiTick=function(){let fertig=false, id=null; try{id=steps[S.idx]&&steps[S.idx].id; fertig=!!cm&&Math.ceil((cm.end-Date.now())/1000)<=0&&cm.i+1>=cm.seg.length}catch(e){}
+  _k54ct(); if(fertig&&id==="dusche") k54KaltLog(k54KaltZiel(),false)};
+
+/* --- Inhalte rendern --- */
+function k54Seg2(name,opts,wert){return `<div class="v35seg" style="margin:4px 0 8px">${opts.map(o=>`<button data-${name}="${o[0]}" class="${o[0]===wert?"on":""}">${o[1]}</button>`).join("")}</div>`}
+function k54MorgenHtml(){const p=k54Plan(), T=p.T, P=p.P, pod=p.c.pod||(P&&P.podcast&&P.podcast.titel)||k54Pod(), podUrl=(p.c.pod?null:(P&&P.podcast&&P.podcast.url))||k54Url(pod);
+  const st=v=>v===p.vor?" ★":"";
+  let h=`<div id="k54box">`
+    +`<div class="small muted">Morgen · ${k54WT(T)} ${k54DM(T)}${P?"":" · noch kein Plan von Jarvis (Kalender nicht geladen)"}</div>`
+    +(p.termine.length?`<div class="olist" style="margin:6px 0">${p.termine.slice(0,5).map(t=>`<div class="orow"><span>${k54E2(t.titel)}</span><b>${k54E2(t.zeit)}</b></div>`).join("")}</div>`:"")
+    +`<div class="small muted" style="margin-top:6px">Wie kommst du hin?${P&&P.grund?" – "+k54E2(P.grund):""}</div>`
+    +k54Seg2("k54m",[["zug","🚆 Zug"+st("zug")],["auto","🚗 Auto"+st("auto")],["frei","🏠 gar nicht"+st("frei")]],p.mittel);
+  if(p.mittel==="zug"&&p.zuege.length) h+=`<div class="small muted">Welcher Zug?</div>`+k54Seg2("k54z",p.zuege.slice(0,4).map(z=>[z.ab,`${z.ab}${z.vsp?` +${z.vsp}`:""}`]),p.ab);
+  h+=`<div class="small muted">Morgenroutine</div>`+k54Seg2("k54r",[["kurz",`kurz · ${k54Dauer("kurz")} Min.`],["lang",`lang · ${k54Dauer("lang")} Min.`]],p.routV)
+    +p.H.map(x=>`<div class="onote" style="margin:4px 0">${x}</div>`).join("")
+    +`<div class="card" style="margin:10px 0;padding:12px;text-align:center"><div style="font-size:15px" class="muted">⏰ Aufstehen</div><div style="font-size:34px;font-weight:700">${k54F(p.wach)}</div>`
+    +`<div class="muted" style="margin-top:4px">🛏️ ins Bett um <b>${k54F(p.bett)}</b> · 8 Stunden</div>`
+    +`<div class="v35seg" style="margin-top:8px"><button data-k54d="-15">−15 Min.</button><button data-k54d="0">Vorschlag</button><button data-k54d="15">+15 Min.</button></div></div>`
+    +p.W.map(x=>`<div class="onote" style="margin:4px 0">${x}</div>`).join("")
+    +(p.frage?`<div class="v35seg"><button data-k54ok="1">Ja, ausschlafen</button><button data-k54ok="0">Regelmäßig bleiben</button></div>`:"")
+    +`<div class="small muted" style="margin-top:10px">🎧 Podcast für morgen</div>`
+    +`<div class="orow"><span><b>${k54E2(pod)}</b>${P&&P.podcast&&P.podcast.folge&&!p.c.pod?`<br><small>${k54E2(P.podcast.folge)}</small>`:""}</span><b><a class="ghost" href="${k54E2(podUrl)}" target="_blank" rel="noopener" style="padding:5px 10px;border-radius:999px;text-decoration:none">Ansehen ↗</a></b></div>`
+    +`<details style="margin:4px 0 8px"><summary class="small">Anderes wählen</summary>${K54_PODS.map(n=>`<div class="orow"><span>${k54E2(n)}</span><b><button class="ghost" data-k54p="${k54E2(n)}">${n===pod?"✓":"Wählen"}</button></b></div>`).join("")}`
+    +`<div style="display:flex;gap:6px;margin-top:6px"><input id="k54pEig" class="kg" style="font-size:16px;flex:1" placeholder="Anderer Podcast (Name)"><button class="ghost" id="k54pAdd" style="width:auto">OK</button></div></details>`
+    +`<button class="primary" id="k54go" style="width:100%;margin-top:6px">${p.c.gesendet===k54PlanText(p)?"✓ Plan an Jarvis gesendet":"Plan übernehmen ✓"}</button></div>`;
+  return h}
+function k54MorgenBind(){const T=tagMorgen(), neu=patch=>{k54Merken(T,patch); $("sText").innerHTML=k54MorgenHtml(); k54MorgenBind()};
+  const q=s=>document.querySelectorAll("#k54box "+s);
+  q("button[data-k54m]").forEach(b=>b.onclick=()=>neu({mittel:b.dataset.k54m,delta:0,okSpaet:false}));
+  q("button[data-k54z]").forEach(b=>b.onclick=()=>neu({zug:b.dataset.k54z}));
+  q("button[data-k54r]").forEach(b=>b.onclick=()=>neu({rout:b.dataset.k54r}));
+  q("button[data-k54d]").forEach(b=>b.onclick=()=>{const c=store.get("plan:"+T)||{}, d=+b.dataset.k54d; neu({delta:d===0?0:(c.delta||0)+d})});
+  q("button[data-k54ok]").forEach(b=>b.onclick=()=>{if(b.dataset.k54ok==="1") neu({okSpaet:true}); else {const p=k54Plan(T); neu({delta:(p.c.delta||0)-(p.wach-(p.avg+30)),okSpaet:true})}});
+  q("button[data-k54p]").forEach(b=>b.onclick=()=>neu({pod:b.dataset.k54p}));
+  const a=$("k54pAdd"); if(a) a.onclick=()=>{const v=$("k54pEig").value.trim(); if(v) neu({pod:v})};
+  const g=$("k54go"); if(g) g.onclick=()=>{k54Senden(T); $("sText").innerHTML=k54MorgenHtml(); k54MorgenBind()}}
+
+function k54Montag(d){const x=new Date(d+"T12:00"); x.setDate(x.getDate()-((x.getDay()+6)%7)); return isoLocal(x).slice(0,10)}
+function k54FokusHtml(){const mo=tagMorgen(), w=store.get("wfokus-"+mo), V=K54P&&K54P.wochenfokus&&K54P.wochenfokus.montag===mo?K54P.wochenfokus:null;
+  const pk=(w&&w.punkte)||(V&&V.punkte)||[{},{},{}];
+  return `<div id="k54fbox"><div class="small muted">Woche ab ${k54DM(mo)} · ${V?"Vorschlag von Jarvis aus deinem Kalender – anpassen, wenn nötig.":"Noch kein Vorschlag von Jarvis – trag selbst bis zu 3 Punkte ein."}</div>`
+    +[0,1,2].map(i=>{const x=pk[i]||{}; return `<div class="card" style="margin:8px 0;padding:10px"><div class="small muted">Priorität ${i+1}</div>`
+      +`<input class="kg" data-k54f="${i}" data-k="titel" style="font-size:17px;font-weight:600;margin:4px 0" placeholder="Was?" value="${k54E2(x.titel||"")}">`
+      +`<input class="kg" data-k54f="${i}" data-k="wenn" style="font-size:15px;margin:4px 0" placeholder="Wenn … (Zeitpunkt aus dem Kalender)" value="${k54E2(x.wenn||"")}">`
+      +`<input class="kg" data-k54f="${i}" data-k="dann" style="font-size:15px;margin:4px 0" placeholder="dann …" value="${k54E2(x.dann||"")}"></div>`}).join("")
+    +`<button class="primary" id="k54fgo" style="width:100%">${w&&w.ok?"✓ Übernommen – nochmal speichern":"Wochenfokus übernehmen ✓"}</button></div>`}
+function k54FokusBind(){const b=$("k54fgo"); if(!b) return; b.onclick=()=>{const mo=tagMorgen(), P=[{},{},{}];
+  document.querySelectorAll("#k54fbox input[data-k54f]").forEach(i=>{P[+i.dataset.k54f][i.dataset.k]=i.value.trim()});
+  const pk=P.filter(x=>x.titel); const alt=store.get("wfokus-"+mo)||{}; store.set("wfokus-"+mo,Object.assign(alt,{punkte:pk,ok:true}));
+  jarvisSend(`Notiz: Wochenfokus ab ${k54DM(mo)} bestätigt: `+pk.map((x,i)=>`${i+1}) ${x.titel}${x.wenn?" – "+x.wenn:""}${x.dann?", "+x.dann:""}`).join("; "));
+  $("sText").innerHTML=k54FokusHtml(); k54FokusBind()}}
+function k54CheckHtml(){const mo=k54Montag(k54Tag()), w=store.get("wfokus-"+mo);
+  if(!w||!w.ok||!(w.punkte||[]).length) return `<div class="onote">Für diese Woche ist kein Wochenfokus gesetzt. Am Sonntag kommt der nächste.</div>`;
+  const mi=w.mi||[]; return `<div id="k54cbox"><div class="small muted">Halbzeit – wie stehen deine 3 Punkte?</div>`
+    +w.punkte.map((x,i)=>`<div style="margin:8px 0"><div><b>${i+1}) ${k54E2(x.titel)}</b>${x.wenn?`<br><small class="muted">${k54E2(x.wenn)}${x.dann?", "+k54E2(x.dann):""}</small>`:""}</div>`
+      +k54Seg2("k54c"+i,[["ok","✓ erledigt"],["laeuft","läuft"],["haengt","hängt"]],mi[i])+`</div>`).join("")
+    +`<button class="primary" id="k54cgo" style="width:100%">${w.miGesendet?"✓ An Jarvis gesendet":"An Jarvis senden"}</button></div>`}
+function k54CheckBind(){const mo=k54Montag(k54Tag()); const w=store.get("wfokus-"+mo); if(!w) return;
+  (w.punkte||[]).forEach((x,i)=>document.querySelectorAll(`#k54cbox button[data-k54c${i}]`).forEach(b=>b.onclick=()=>{const W=store.get("wfokus-"+mo); W.mi=W.mi||[]; W.mi[i]=b.dataset["k54c"+i]; if(W.mi[i]==="ok"){W.done=W.done||[]; W.done[i]=true} store.set("wfokus-"+mo,W); $("sText").innerHTML=k54CheckHtml(); k54CheckBind()}));
+  const g=$("k54cgo"); if(g) g.onclick=()=>{const W=store.get("wfokus-"+mo), L={ok:"erledigt",laeuft:"läuft",haengt:"hängt"};
+    jarvisSend("Notiz: Wochenfokus Mittwoch: "+W.punkte.map((x,i)=>`${i+1}) ${x.titel} – ${L[(W.mi||[])[i]]||"offen"}`).join("; ")); W.miGesendet=true; store.set("wfokus-"+mo,W); $("sText").innerHTML=k54CheckHtml(); k54CheckBind()}}
+
+/* Kaltdusche-Korrektur (Knöpfe unter dem Timer) */
+function k54KaltBox(){let b=$("k54kalt"); const cmi=$("cmini"); if(!b&&cmi){cmi.insertAdjacentHTML("afterend",`<div id="k54kalt" class="hidden" style="margin-top:10px;text-align:center"><div class="small muted">Früher abgedreht? Tatsächlich kalt:</div><div class="v35seg" style="margin-top:6px">${[5,10,15,20,30,45,60].map(s=>`<button data-k54k="${s}">${s}s</button>`).join("")}</div></div>`); b=$("k54kalt");
+  b.querySelectorAll("button[data-k54k]").forEach(x=>x.onclick=()=>k54KaltLog(+x.dataset.k54k,true))} return b}
+
+let k54Vor=null;
+const _k54enter=enter;
+enter=function(i){
+  try{const vor=k54Vor; if(vor&&vor.id==="p_morgen"&&S&&S.v==="abend") k54Senden(tagMorgen(),true)}catch(e){}
+  _k54enter(i);
+  try{const st=steps[S.idx]; k54Vor=st||null; const kb=k54KaltBox(); if(kb) kb.classList.toggle("hidden",!(st&&st.id==="dusche"));
+    if(S.v==="abend"&&!$("phasen").classList.contains("hidden")&&st&&st.k==="schritt") $("phasen").style.gridTemplateColumns=`repeat(${PHASEN.length},1fr)`;
+    if(!st) return;
+    if(st.k==="schritt"&&/^p_/.test(st.id)){$("sText").style.whiteSpace="normal"; $("sTipp").classList.add("hidden");
+      if(st.id==="p_morgen"){k54Merken(tagMorgen()); $("sText").innerHTML=k54MorgenHtml(); k54MorgenBind()}
+      if(st.id==="p_fokus"){$("sText").innerHTML=k54FokusHtml(); k54FokusBind()}
+      if(st.id==="p_check"){$("sText").innerHTML=k54CheckHtml(); k54CheckBind()}}
+    if(st.id==="dusche"){const E=k54E(); $("cminiTxt").textContent=`Warm ${E.warm} Min. → kalt ${k54KaltZiel()} Sek.`}
+    if(st.id==="podcast"){const p=store.get("plan:"+k54Kal())||{}, pod=p.pod||k54Pod(), pm=k54PM();
+      $("cue").innerHTML=`<div style="margin:6px 0 12px">${k54E2(pod)}</div><a class="primary" id="k54play" href="${k54E2(k54Url(pod))}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 18px;border-radius:999px;text-decoration:none">▶ In Spotify öffnen</a>`
+        +`<div class="small muted" style="margin-top:12px"><label><input type="checkbox" id="k54pm" ${pm?"checked":""}> Podcast-Modus: im Flow nur Töne statt Ansagen</label></div>`
+        +`<div class="small muted" style="margin-top:6px">Danach zurück in die App wechseln – der Podcast läuft weiter.</div>`;
+      $("k54play").onclick=()=>store.set("k54:pm-"+k54Kal(),true); $("k54pm").onchange=e=>store.set("k54:pm-"+k54Kal(),e.target.checked)}
+  }catch(e){console.error("v54",e)}};
+
+/* --- Tages-Score: 7. Punkt „Aufgestanden wie geplant“ --- */
+const _k54chk=v52Checks;
+v52Checks=function(d){const C=_k54chk(d), p=store.get("plan:"+d), w=store.get("wach-"+d);
+  if(p&&p.wach!=null){const ok=typeof w==="number"?Math.abs(w-p.wach)<=30:null; C.push(["Aufgestanden wie geplant (±30 Min.)",ok,typeof w==="number"?`${k54F(w)} / ${k54F(p.wach)}`:"Plan "+k54F(p.wach)])}
+  return C};
+v52ScoreRender=function(){const d=v52Tag(), C=v52Checks(d), ok=C.filter(x=>x[1]===true).length, el=v52Card("v52score","heute",true); if(!el) return;
+  const s=v52Serie();
+  el.innerHTML=`<div class="ckopf">🔥 Tages-Score<span>${ok} / ${C.length}${s?` · Serie ${s} ${s===1?"Tag":"Tage"}`:""}</span></div>`
+    +`<div style="display:flex;gap:4px;margin:2px 0 6px">${C.map(x=>`<i style="flex:1;height:6px;border-radius:3px;background:${x[1]===true?"var(--accent,#30d158)":x[1]===false?"rgba(255,69,58,.55)":"rgba(128,128,128,.25)"}"></i>`).join("")}</div>`
+    +C.filter(x=>x[1]!==true).map(x=>`<div class="orow"><span>${x[1]===false?"⬜️":"▫️"} ${x[0]}</span><b>${x[2]}</b></div>`).join("")
+    +`<div class="onote muted" style="margin:4px 0 0">Ab 5 Punkten zählt der Tag für die Serie – gespeichert mit dem Tagesabschluss.</div>`};
+const _k54send=jarvisSend;
+jarvisSend=function(z,...r){try{if(/^Notiz: Tagesabschluss /.test(z)){const n=v52Checks(v52Tag()).length; z=z.replace(/Score (\d+)\/6/,`Score $1/${n}`)}}catch(e){} return _k54send(z,...r)};
+
+/* --- Karten: Wochenfokus (Heute), Kalt + Aufstehzeit (Fortschritt), Einstellungen (Mehr) --- */
+function k54Card(id,ort,oben){let el=$(id); if(!el){const p=ort==="mehr"?$("tabMehr"):ort==="fort"?$("tabFort"):$("jetzt"); if(!p) return null;
+  el=document.createElement("div"); el.className="card"; el.id=id; if(oben) p.insertBefore(el,p.firstChild); else p.appendChild(el)} return el}
+function k54Karten(){
+  const mo=k54Montag(k54Tag()), w=store.get("wfokus-"+mo), fk=$("k54fokus");
+  if(w&&w.ok&&(w.punkte||[]).length){const el=k54Card("k54fokus","heute",true); if(el){const dn=w.done||[];
+    el.innerHTML=`<div class="ckopf">🎯 Wochenfokus<span>${dn.filter(Boolean).length} / ${w.punkte.length}</span></div>`
+      +w.punkte.map((x,i)=>`<div class="orow"><span>${dn[i]?"✅":"⬜️"} <b>${k54E2(x.titel)}</b>${x.wenn?`<br><small class="muted">${k54E2(x.wenn)}${x.dann?", "+k54E2(x.dann):""}</small>`:""}</span><b><button class="ghost" data-k54done="${i}">${dn[i]?"↺":"✓"}</button></b></div>`).join("");
+    el.querySelectorAll("button[data-k54done]").forEach(b=>b.onclick=()=>{const W=store.get("wfokus-"+mo); W.done=W.done||[]; W.done[+b.dataset.k54done]=!W.done[+b.dataset.k54done]; store.set("wfokus-"+mo,W); k54Karten()})}}
+  else if(fk) fk.remove();
+  const kc=k54Card("k54kaltc","fort"); if(kc){const L=store.get("kalt")||[], by={}; L.forEach(x=>by[x.d]=x); let n=0, d=by[k54Kal()]?k54Kal():k54Add(k54Kal(),-1); while(by[d]){n++; d=k54Add(d,-1)}
+    const t7=[...Array(7)].map((_,i)=>k54Add(k54Kal(),i-6));
+    kc.innerHTML=`<div class="ckopf">🧊 Kalt duschen<span>${n?`Serie ${n} ${n===1?"Tag":"Tage"}`:"noch keine Serie"}</span></div>`
+      +`<div class="onote" style="margin:0 0 6px">Woche ${k54KaltWoche()} · Ziel ${k54KaltZiel()} Sek.${store.get("kalt:start")?"":" (startet mit der ersten Morgenroutine)"}</div>`
+      +`<div style="display:flex;gap:4px">${t7.map(x=>`<div style="flex:1;text-align:center"><div class="small muted">${k54WT(x)}</div><div style="font-weight:600">${by[x]?by[x].s+"s":"–"}</div></div>`).join("")}</div>`}
+  const wc=k54Card("k54wach","fort"); if(wc){const t7=[...Array(7)].map((_,i)=>k54Add(k54Kal(),i-6)), V=t7.map(x=>store.get("wach-"+x)), N=V.filter(x=>typeof x==="number");
+    const sp=N.length>=2?Math.max(...N)-Math.min(...N):null, av=N.length?Math.round(N.reduce((a,b)=>a+b,0)/N.length):null;
+    wc.innerHTML=`<div class="ckopf">⏰ Aufstehzeit<span>${av!=null?"Ø "+k54F(av):"noch keine Daten"}${sp!=null?` · Streuung ${sp} Min.`:""}</span></div>`
+      +`<div style="display:flex;gap:4px">${t7.map((x,i)=>{const p=store.get("plan:"+x); return `<div style="flex:1;text-align:center"><div class="small muted">${k54WT(x)}</div><div style="font-weight:600">${typeof V[i]==="number"?k54F(V[i]):"–"}</div><div class="small muted">${p&&p.wach!=null?k54F(p.wach):""}</div></div>`}).join("")}</div>`
+      +`<div class="onote muted" style="margin:6px 0 0">Oben: tatsächlich (Start der Morgenroutine) · unten: geplant. Ziel: Streuung unter 60 Min.</div>`}
+  const mc=k54Card("k54einst","mehr"); if(mc&&!mc.dataset.ok){const E=k54E(); mc.dataset.ok="1";
+    const f=(k,l,v,typ)=>`<label class="row"><span>${l}</span><input data-k54e="${k}" type="${typ||"number"}" inputmode="numeric" value="${k54E2(v)}" style="width:${typ==="time"?"110":"80"}px"></label>`;
+    mc.innerHTML=`<div class="ckopf">🗓️ Morgen planen – Einstellungen</div>`+f("k54zug","Standard-Zug ab Innsbruck Hbf",E.zug,"time")+f("k54weg","Fußweg zum Bahnhof (Min.)",E.weg)+f("k54puffer","Puffer am Bahnhof (Min.)",E.puffer)
+      +f("k54auto","Auto: Vorlauf vor dem Termin (Min.)",E.auto)+f("k54std","Normale Aufstehzeit ohne Termin",E.std,"time")+f("k54warm","Warm duschen vor dem Kaltteil (Min.)",E.warm)
+      +`<label class="row"><span>Standard-Podcast</span><select id="k54podSel" style="max-width:55%">${K54_PODS.map(n=>`<option ${n===k54Pod()?"selected":""}>${k54E2(n)}</option>`).join("")}</select></label>`;
+    mc.querySelectorAll("input[data-k54e]").forEach(i=>i.onchange=()=>{const k=i.dataset.k54e, v=i.type==="time"?i.value:Math.max(0,+i.value||0); einstSet({[k]:v}); try{v37Toast("✓ Gespeichert")}catch(e){}});
+    $("k54podSel").onchange=e=>store.set("k54:pod",e.target.value)}
+}
+(function(){if(document.getElementById("k54css")) return; const st=document.createElement("style"); st.id="k54css";
+  st.textContent=`[id^=k54] .orow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+[id^=k54] .orow>span{flex:1;min-width:0}
+[id^=k54] .orow>b{flex:none;display:flex;gap:6px;align-items:center;white-space:nowrap}
+[id^=k54] .orow button,[id^=k54] .orow a.ghost{width:auto;margin:0;padding:5px 11px;font-size:14px;border-radius:999px}
+[id^=k54] .v35seg{display:flex;gap:6px;flex-wrap:wrap}
+[id^=k54] .v35seg button{flex:1 1 auto;width:auto;margin:0;padding:8px 10px;font-size:14px;border-radius:10px}
+[id^=k54] .v35seg button.on{background:var(--accent,#0a84ff);color:#fff;font-weight:600}
+[id^=k54] details summary{cursor:pointer;color:var(--accent,#0a84ff);padding:4px 0}
+#k54fbox input{text-align:left}`;
+  document.head.appendChild(st)})();
+const _k54tab=v35Tab; v35Tab=function(t){_k54tab(t); try{k54Karten()}catch(e){console.error("v54",e)}};
+const _k54hero=heroRender; heroRender=function(){_k54hero(); try{k54Karten()}catch(e){console.error("v54",e)}};
+try{k54PlanLaden().then(()=>{try{k54Karten()}catch(e){}}); k54Karten(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v54"}catch(e){console.error("v54",e)}
+
 </script>
 </body>
 </html>
