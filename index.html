@@ -3206,6 +3206,16 @@ const _k54tab=v35Tab; v35Tab=function(t){_k54tab(t); try{k54Karten()}catch(e){co
 const _k54hero=heroRender; heroRender=function(){_k54hero(); try{k54Karten()}catch(e){console.error("v54",e)}};
 try{k54PlanLaden().then(()=>{try{k54Karten()}catch(e){}}); k54Karten(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v54"}catch(e){console.error("v54",e)}
 
+/* ===== v55: Tageslicht draußen statt Tageslichtlampe ===== */
+CHECK.raus={n:"10 Min. raus ins Tageslicht",e:"🌤️",get c(){const p=store.get("plan:"+k54Kal())||{};
+  return p.m==="auto"?"Vor dem Losfahren 10 Minuten draußen gehen oder auf den Balkon – ohne Sonnenbrille. Draußen ist es auch bei Wolken viel heller als drinnen.":"10 Minuten raus: kurzer Spaziergang oder Balkon, ohne Sonnenbrille. Auch bei Wolken ist es draußen viel heller als drinnen – das stellt deine innere Uhr."},d:10};
+const _k55b0=build0;
+build0=function(v){const st=_k55b0(v);
+  const i=st.findIndex(x=>x.k==="check"&&x.id==="lampe");
+  if(i>=0){st.splice(i,1); const h=st.findIndex(x=>x.id==="handy"); st.splice(h>=0?h:st.length,0,{k:"check",id:"raus"})}
+  return st};
+try{const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v55"}catch(e){}
+
 </script>
 </body>
 </html>
