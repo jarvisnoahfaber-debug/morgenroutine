@@ -3348,6 +3348,81 @@ function k57AusEinklappen(){const a=$("setAus"); if(!a||a.closest("details.k57au
 const _k57tab=v35Tab; v35Tab=function(t){_k57tab(t); try{k57AusEinklappen()}catch(e){console.error("v57",e)}};
 try{k57AusEinklappen(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v57"}catch(e){console.error("v57",e)}
 
+/* ===== v58: Abend-Kurzmodus, Sonntag Wochenrückblick, Outfit-Foto für Jarvis ===== */
+const k58Ab=()=>isoLocal(new Date(Date.now()-4*3600e3)).slice(0,10);        /* Datum des Abends */
+const K58_KURZ=["p_licht","p_morgen","p_tasche","p_fokus","kleidung","schuhe","zaehneAbend","zahnseide","reinigen","creme","magnesium","alkohol","sleep"];
+function k58Kurz(){return store.get("kurzabend-"+k58Ab())===true}
+function k58Spaet(){try{const p=k54Plan(tagMorgen()); if(!p||p.bett==null) return false; const d=new Date(); let jetzt=d.getHours()*60+d.getMinutes(); if(jetzt<4*60) jetzt+=1440;
+  let bett=p.bett; if(bett<12*60) bett+=1440; return jetzt>=bett-30}catch(e){return false}}
+
+/* --- A) Kurzmodus --- */
+const _k58b0=build0;
+build0=function(v){const st=_k58b0(v);
+  if(v==="abend"){const wd=new Date(Date.now()-4*3600e3).getDay(); if(wd===0&&!k58Kurz()){const i=st.findIndex(x=>x.id==="p_fokus"); st.splice(i<0?2:i,0,{k:"schritt",id:"p_rueck",ph:"planen"})}
+    if(k58Kurz()) return st.filter(x=>x.k!=="ex"&&K58_KURZ.includes(x.id))}
+  return st};
+SCHRITT.p_rueck={ph:"planen",i:"📊",t:"Rückblick auf die Woche",x:"",d:120};
+const _k58sn=startNew;
+startNew=function(v){
+  if(v==="abend"&&store.get("kurzabend-"+k58Ab())==null&&k58Spaet()){k58Frage(()=>_k58sn(v)); return}
+  return _k58sn(v)};
+function k58Frage(weiter){let o=$("k58frage"); if(o) o.remove();
+  const k=_k58b0("abend").filter(x=>x.k!=="ex"&&K58_KURZ.includes(x.id)); const kurzMin=Math.max(5,Math.round(k.reduce((a,s)=>a+((SCHRITT[s.id]||CHECK[s.id]||{}).d||60),0)/60));
+  document.body.insertAdjacentHTML("beforeend",`<div id="k58frage" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center">
+    <div class="card" style="width:100%;max-width:520px;margin:0;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))">
+      <div style="font-size:19px;font-weight:600;margin-bottom:6px">Schon spät heute 🌙</div>
+      <div class="small muted" style="margin-bottom:16px">Dein Bett ist für ${k54F(k54Plan(tagMorgen()).bett)} geplant. Kurzmodus: nur Morgen planen, Kleidung, Zähne, Haut und Sleep Cycle – ca. ${kurzMin} Min. Rednertraining, Lesen und Dehnen fallen heute aus und zählen nicht als verpasst.</div>
+      <button class="primary" id="k58ja" style="width:100%;margin-bottom:8px">Kurzmodus (ca. ${kurzMin} Min.)</button>
+      <button class="ghost" id="k58nein" style="width:100%">Normale Abendroutine</button></div></div>`);
+  $("k58ja").onclick=()=>{store.set("kurzabend-"+k58Ab(),true); $("k58frage").remove(); weiter()};
+  $("k58nein").onclick=()=>{store.set("kurzabend-"+k58Ab(),false); $("k58frage").remove(); weiter()}}
+
+/* --- B) Sonntag: Rückblick der Woche --- */
+function k58Woche(){const so=k58Ab(), mo=v52Add(so,-6), T=[...Array(7)].map((_,i)=>v52Add(mo,i));
+  const sc=T.map(d=>{let s=store.get("jscore-"+d); let n=null; try{n=v52Checks(d).length}catch(e){} return {d,s,n}});
+  const mit=sc.filter(x=>x.s!=null), avg=mit.length?mit.reduce((a,x)=>a+x.s,0)/mit.length:null;
+  const vid=store.get("video-"+k54Montag(mo))||0;
+  const L=store.get("lesen")||{}, log=(L.log||[]).slice().sort((a,b)=>a.d<b.d?-1:1); let seiten=0, vorher=null;
+  for(const x of log){if(x.d<mo){vorher=x.s; continue} if(x.d>so) break; if(vorher!=null) seiten+=Math.max(0,x.s-vorher); vorher=x.s}
+  let tr=0, trSoll=0, wachOk=0, wachN=0;
+  T.forEach(d=>{try{const C=v52Checks(d); const t=C.find(c=>c[0]==="Training"); if(t&&t[2]!=="Ruhetag ✓"){trSoll++; if(t[1]===true) tr++}
+    const w=C.find(c=>/^Aufgestanden/.test(c[0])); if(w&&w[1]!=null){wachN++; if(w[1]) wachOk++}}catch(e){}});
+  const kalt=(store.get("kalt")||[]).filter(x=>x.d>=mo&&x.d<=so), kaltOk=kalt.filter(x=>x.s>=x.z).length;
+  return {mo,so,sc,avg,vid,seiten,buch:L.buch,tr,trSoll,wachOk,wachN,kalt:kalt.length,kaltOk}}
+function k58RueckHtml(){const W=k58Woche(), WT=["Mo","Di","Mi","Do","Fr","Sa","So"];
+  const balken=W.sc.map((x,i)=>{const h=x.s==null?0:Math.round(56*x.s/(x.n||7)); const farbe=x.s==null?"rgba(128,128,128,.25)":x.s>=5?"var(--accent,#30d158)":x.s>=3?"#ff9f0a":"#ff453a";
+    return `<div style="flex:1;text-align:center"><div style="height:60px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;height:${Math.max(h,4)}px;border-radius:6px;background:${farbe}"></div></div><div class="small muted" style="margin-top:4px">${WT[i]}</div><div class="small">${x.s==null?"–":x.s}</div></div>`}).join("");
+  const z=(e,t,w)=>`<div class="orow" style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:.5px solid var(--sep)"><span>${e} ${t}</span><b style="font-weight:600">${w}</b></div>`;
+  return `<div id="k58rueck"><div class="small muted" style="margin-bottom:8px">Woche ${k54DM(W.mo)} – ${k54DM(W.so)}</div>`
+    +`<div style="display:flex;gap:4px;margin:6px 0 12px">${balken}</div>`
+    +z("🔥","Tages-Score Ø",W.avg==null?"–":W.avg.toFixed(1).replace(".",","))
+    +z("🎥","Videos für Christofer",`${W.vid} / 3`)
+    +z("🏋️","Training (Gym/Fechten)",W.trSoll?`${W.tr} / ${W.trSoll}`:"–")
+    +z("⏰","Aufgestanden wie geplant",W.wachN?`${W.wachOk} / ${W.wachN}`:"–")
+    +z("🚿","Kaltdusche geschafft",W.kalt?`${W.kaltOk} / ${W.kalt}`:"–")
+    +z("📖","Gelesen",W.seiten?`${W.seiten} Seiten`:"–")
+    +`<div class="small muted" style="margin-top:12px">Gleich danach: Tablettenspender befüllen und den Wochenfokus für die neue Woche festlegen.</div></div>`}
+function k58RueckSenden(){const W=k58Woche(), key="k58rueck-"+W.so; if(store.get(key)) return;
+  jarvisSend(`Notiz: Wochenrückblick ${k54DM(W.mo)}–${k54DM(W.so)}: Score Ø ${W.avg==null?"–":W.avg.toFixed(1)}, Videos ${W.vid}/3, Training ${W.tr}/${W.trSoll}, Aufstehen wie geplant ${W.wachOk}/${W.wachN}, Kaltdusche ${W.kaltOk}/${W.kalt}, gelesen ${W.seiten} Seiten${W.buch?` („${W.buch}“)`:""}.`); store.set(key,true)}
+
+/* --- C) Outfit-Foto an Jarvis (Vorbereitung) --- */
+function k58Bot(){return einst().k58bot||""}
+const _k58en=enter;
+enter=function(i){_k58en(i);
+  try{const st=steps[S.idx]; if(!st) return;
+    if(st.id==="p_rueck"){$("sText").style.whiteSpace="normal"; $("sTipp").classList.add("hidden"); $("sText").innerHTML=k58RueckHtml(); k58RueckSenden()}
+    if(st.id==="kleidung"&&S.v==="abend"){const b=k58Bot(); const x=$("sText"); if(x&&!$("k58foto")) x.insertAdjacentHTML("beforeend",
+      `<div id="k58foto" style="margin-top:14px;padding:12px;border-radius:14px;background:var(--fill)"><div style="font-weight:600;margin-bottom:4px">📸 Foto an Jarvis</div>`
+      +`<div class="small muted" style="margin-bottom:8px">Wenn alles am Herrendiener hängt: ein Foto in Telegram an Jarvis, Text „Outfit“. Er trägt die Teile als getragen ein.</div>`
+      +(b?`<a class="primary" href="https://t.me/${encodeURIComponent(b)}" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;border-radius:999px;text-decoration:none">Telegram öffnen</a>`:`<div class="small muted">Tipp: Unter Mehr → Einstellungen den Telegram-Namen von Jarvis eintragen, dann kommt hier ein Knopf.</div>`)+`</div>`)}
+  }catch(e){console.error("v58",e)}};
+/* Einstellung: Telegram-Name von Jarvis */
+function k58Einst(){const el=$("k54einst"); if(!el||$("k58botrow")) return;
+  el.insertAdjacentHTML("beforeend",`<label class="row" id="k58botrow"><span>Telegram-Name von Jarvis (ohne @)</span><input id="k58bot" type="text" autocapitalize="off" autocorrect="off" style="width:150px!important;text-align:left" value="${k54E2(k58Bot())}"></label>`);
+  $("k58bot").onchange=e=>einstSet({k58bot:e.target.value.trim().replace(/^@/,"")})}
+const _k58tab=v35Tab; v35Tab=function(t){_k58tab(t); try{k58Einst()}catch(e){}};
+try{k58Einst(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v58"}catch(e){console.error("v58",e)}
+
 </script>
 </body>
 </html>
