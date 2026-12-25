@@ -3216,6 +3216,83 @@ build0=function(v){const st=_k55b0(v);
   return st};
 try{const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v55"}catch(e){}
 
+/* ===== v56: Bücherregal, Dienstag-Ablauf mit Sauna, Videozähler, Mucki-Termin ===== */
+const k56Tag=()=>k54Kal();
+/* Mucki am 24.12.2026 bestellt (einmalig übernehmen) */
+try{if(!store.get("k56:mucki")){const b=store.get("mucki:bestellt"); if(!b||b<"2026-12-24") store.set("mucki:bestellt","2026-12-24"); store.set("k56:mucki",1)}}catch(e){}
+
+/* --- Dienstag: Aufnahme → Training → Schneiden → Sauna --- */
+const K56_DI=[["auf","🎬","Aufnahme mit Christofer"],["tr","🏋️","Gleich danach trainieren"],["sch","✂️","Schneiden"],["sau","🧖","Sauna"]];
+SCHRITT.p_tasche={ph:"planen",i:"🎒",t:"Tasche für Dienstag",x:"Morgen ist Dienstag: Aufnahme, Training, Schneiden, Sauna. Jetzt packen: Trainingssachen und Schuhe, Saunatuch und Handtuch, Badeschlapfen, Duschzeug, frische Wäsche, Wasserflasche.",d:5};
+const _k56ai=k54AbendIds;
+k54AbendIds=function(){const L=_k56ai(); const wd=new Date(Date.now()-4*3600e3).getDay(); if(wd===1) L.splice(1,0,"p_tasche"); return L};
+function k56DiRender(){const d=k56Tag(), el0=$("k56di");
+  if(new Date(d+"T12:00").getDay()!==2){if(el0) el0.remove(); return}
+  const el=k54Card("k56di","heute",true); if(!el) return; const ok=store.get("di-"+d)||[];
+  el.innerHTML=`<div class="ckopf">📅 Dienstag-Ablauf<span>${ok.length}/${K56_DI.length}</span></div>`
+    +K56_DI.map(([k,e,t])=>`<div class="orow"><span>${ok.includes(k)?"✅":"⬜️"} ${e} ${t}</span><b><button class="ghost" data-k56di="${k}">${ok.includes(k)?"↺":"✓"}</button></b></div>`).join("");
+  el.querySelectorAll("button[data-k56di]").forEach(b=>b.onclick=()=>{const L=store.get("di-"+d)||[], k=b.dataset.k56di, i=L.indexOf(k); if(i>=0) L.splice(i,1); else L.push(k); store.set("di-"+d,L);
+    if(k==="sau"&&i<0) try{v37Toast("🧖 Sauna – guter Abschluss")}catch(e){} k56DiRender()})}
+
+/* --- Videozähler Ranzmaier (Ziel 3 pro Woche) --- */
+const K56_VZIEL=3;
+function k56VideoRender(){const mo=k54Montag(k56Tag()), n=store.get("video-"+mo)||0, el=k54Card("k56video","heute"); if(!el) return;
+  el.innerHTML=`<div class="ckopf">🎥 Videos Christofer<span>${n} / ${K56_VZIEL} diese Woche</span></div>`
+    +`<div style="display:flex;gap:6px;margin:4px 0">${[...Array(Math.max(K56_VZIEL,n))].map((_,i)=>`<div style="flex:1;height:8px;border-radius:4px;background:${i<n?"var(--accent,#30d158)":"rgba(128,128,128,.25)"}"></div>`).join("")}</div>`
+    +`<div class="orow"><span class="small muted">${n>=K56_VZIEL?"Wochenziel erreicht 💪":n>=2?"2 sind Pflicht – geschafft. Eins geht noch.":"Ziel: 3, mindestens 2."}</span><b><button class="ghost" id="k56vm">−</button><button class="ghost" id="k56vp">+ fertig</button></b></div>`;
+  $("k56vp").onclick=()=>{const x=(store.get("video-"+mo)||0)+1; store.set("video-"+mo,x); jarvisSend(`Notiz: Video für Christofer fertig – ${x}/${K56_VZIEL} diese Woche (ab ${k54DM(mo)}).`); k56VideoRender()};
+  $("k56vm").onclick=()=>{const x=Math.max(0,(store.get("video-"+mo)||0)-1); store.set("video-"+mo,x); k56VideoRender()}}
+
+/* --- Bücherregal --- */
+const K56_FARBEN=["#1f3a5f","#6b1e2e","#2f4a35","#5a3d28","#7a6a4f","#3b3b58","#8a5a2b","#24453f"];
+function k56Regal(){return store.get("regal")||[]}
+function k56RegalSvg(){const R=k56Regal(), L=store.get("lesen")||{};
+  const B=[...R.filter(x=>x.st==="fertig").map(x=>({t:x.t,st:"fertig"})),...(L.buch?[{t:L.buch,st:"aktuell",p:L.seiten?Math.min(1,(L.seite||0)/L.seiten):null}]:[]),...R.filter(x=>x.st==="geplant").map(x=>({t:x.t,st:"geplant"}))];
+  if(!B.length) return "";
+  const PRO=8, W=40, G=4, H=128, rows=[]; for(let i=0;i<B.length;i+=PRO) rows.push(B.slice(i,i+PRO));
+  const breite=PRO*(W+G)+16, hoch=rows.length*(H+22)+6; let s="";
+  rows.forEach((row,ri)=>{const y0=ri*(H+22)+6;
+    row.forEach((b,i)=>{const x=10+i*(W+G), h=H-((b.t.length*7)%22), y=y0+(H-h), f=K56_FARBEN[(b.t.length+i+ri)%K56_FARBEN.length];
+      const titel=b.t.length>26?b.t.slice(0,25)+"…":b.t;
+      s+=`<g opacity="${b.st==="geplant"?0.35:1}"><rect x="${x}" y="${y}" width="${W}" height="${h}" rx="3" fill="${f}"/>`
+        +`<rect x="${x}" y="${y+8}" width="${W}" height="2" fill="#d8c48a" opacity=".8"/><rect x="${x}" y="${y+h-10}" width="${W}" height="2" fill="#d8c48a" opacity=".8"/>`
+        +`<text x="${x+W/2}" y="${y+h/2}" transform="rotate(-90 ${x+W/2} ${y+h/2})" text-anchor="middle" dominant-baseline="middle" font-size="11" font-family="Georgia,serif" fill="#f3ead2">${k54E2(titel)}</text>`
+        +(b.st==="aktuell"?`<path d="M${x+W-12} ${y-6} h8 v22 l-4 -5 l-4 5 z" fill="#c0392b"/>`+(b.p!=null?`<rect x="${x+3}" y="${y+h-5}" width="${(W-6)*b.p}" height="3" fill="#f3ead2"/>`:""):"")+`</g>`});
+    s+=`<rect x="2" y="${y0+H}" width="${breite-4}" height="9" rx="2" fill="#6e4b2a"/><rect x="2" y="${y0+H+9}" width="${breite-4}" height="3" fill="#4a3119"/>`});
+  return `<svg viewBox="0 0 ${breite} ${hoch}" style="width:100%;height:auto;display:block;margin:6px 0" role="img" aria-label="Bücherregal">${s}</svg>`}
+function k56RegalZusatz(){const el=$("v52lesen"); if(!el) return; const R=k56Regal();
+  if(!el.dataset.k56){el.dataset.k56="1";
+    el.addEventListener("click",e=>{if(e.target&&e.target.id==="v52bOk"){const L=store.get("lesen")||{}, neu=($("v52buch")||{}).value; if(L.buch&&neu&&neu.trim()&&neu.trim()!==L.buch){const r=k56Regal().filter(x=>x.t!==L.buch&&x.t!==neu.trim()); r.push({t:L.buch,st:"fertig",d:k56Tag()}); store.set("regal",r)}
+      else if(neu&&neu.trim()){store.set("regal",k56Regal().filter(x=>!(x.st==="geplant"&&x.t===neu.trim())))}}},true)}
+  const fertig=R.filter(x=>x.st==="fertig").length, gepl=R.filter(x=>x.st==="geplant");
+  el.querySelector(".ckopf").innerHTML=`📖 Lesen<span>${fertig} ${fertig===1?"Buch":"Bücher"} gelesen</span>`;
+  el.insertAdjacentHTML("beforeend",k56RegalSvg()
+    +`<details class="dd"><summary>Leseliste${gepl.length?` (${gepl.length})`:""}</summary>`
+    +gepl.map((x,i)=>`<div class="orow"><span>${k54E2(x.t)}</span><b><button class="ghost" data-k56start="${i}">Jetzt lesen</button><button class="ghost" data-k56del="${i}">✕</button></b></div>`).join("")
+    +`<div style="display:flex;gap:6px;margin-top:6px"><input id="k56neu" class="kg" style="font-size:16px;flex:1" placeholder="Buch für später"><button class="ghost" id="k56add" style="width:auto">+</button></div>`
+    +`<div class="orow" style="margin-top:6px"><span class="small muted">Schon früher gelesen?</span><b><button class="ghost" id="k56alt">Als gelesen eintragen</button></b></div></details>`);
+  const g=()=>k56Regal().filter(x=>x.st==="geplant");
+  $("k56add").onclick=()=>{const t=$("k56neu").value.trim(); if(!t) return; const r=k56Regal(); r.push({t,st:"geplant"}); store.set("regal",r); v52LesenRender()};
+  $("k56alt").onclick=()=>{const t=$("k56neu").value.trim(); if(!t) return; const r=k56Regal(); r.push({t,st:"fertig",d:k56Tag()}); store.set("regal",r); v52LesenRender()};
+  el.querySelectorAll("button[data-k56del]").forEach(b=>b.onclick=()=>{const x=g()[+b.dataset.k56del]; store.set("regal",k56Regal().filter(y=>y!==x&&!(y.st==="geplant"&&y.t===x.t))); v52LesenRender()});
+  el.querySelectorAll("button[data-k56start]").forEach(b=>b.onclick=()=>{const x=g()[+b.dataset.k56start], d=el.querySelector("details.dd"), i=$("v52buch"); if(d) d.open=true; if(i){i.value=x.t; i.focus()}})}
+const _k56lr=v52LesenRender; v52LesenRender=function(){_k56lr(); try{k56RegalZusatz()}catch(e){console.error("v56 regal",e)}};
+
+
+/* Fix: zwei Meldungen kurz hintereinander – die zweite ging beim Senden verloren */
+v37Flush=async function(laut){if(v37Busy) return; v37Busy=true; let ok=0, rest=0;
+  try{while(true){const q=store.get("eingang:queue")||[]; if(!q.length) break; const it=q[0];
+      try{await v37Post(it.z)}catch(e){break}
+      const q2=store.get("eingang:queue")||[], i=q2.findIndex(x=>x.ts===it.ts&&x.z===it.z); if(i>=0) q2.splice(i,1); store.set("eingang:queue",q2); ok++}
+    rest=(store.get("eingang:queue")||[]).length;
+    if(laut) v37Toast(rest?`Kein Netz – ${rest} wartet, wird nachgesendet`:"✓ An Jarvis gesendet",!!rest);
+  }finally{v37Busy=false; try{v37Status()}catch(e){}}
+  if(ok&&!rest&&(store.get("eingang:queue")||[]).length) setTimeout(()=>v37Flush(false),50);
+  return ok};
+function k56Alles(){[k56DiRender,k56VideoRender].forEach(f=>{try{f()}catch(e){console.error("v56",e)}})}
+const _k56k=k54Karten; k54Karten=function(){_k56k(); k56Alles()};
+try{k56Alles(); v52LesenRender(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v56"}catch(e){console.error("v56",e)}
+
 </script>
 </body>
 </html>
