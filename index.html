@@ -3712,6 +3712,128 @@ const _hero=heroRender; heroRender=function(){_hero(); try{beobachten(); karte()
 try{if(!store.get("nutzung2")) store.set("nutzung2",nz()); beobachten(); karte(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v61"}catch(e){console.error("v61",e)}
 })();
 
+
+// ===== v62: Ziele-Kalender ab 1. Jänner (Alkohol, W., Training, Ernährung) =====
+const K62_START="2027-01-01";
+const K62={a:{n:"Alkohol",i:"🍺",kurz:"Alk."},w:{n:"W.",i:"🛡️",kurz:"W."},t:{n:"Training",i:"🏋️",kurz:"Train."},e:{n:"Ernährung",i:"🥗",kurz:"Ernähr."}};
+const K62K=["a","w","t","e"];
+const k62Heute=()=>isoLocal(new Date(Date.now()-4*3600e3)).slice(0,10);
+const k62Get=d=>store.get("ziel-"+d)||{auto:{},hand:{}};
+function k62Wert(d,k){const z=k62Get(d); return z.hand[k]!=null?z.hand[k]:z.auto[k]!=null?z.auto[k]:null}
+function k62Quelle(d,k){const z=k62Get(d); return z.hand[k]!=null?"hand":z.auto[k]!=null?"auto":""}
+function k62Ziel(){return einst().k62ziel||"2027-04-30"}
+function k62Tage(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)}
+/* automatisch: Alkohol (Abendroutine / Tagesabschluss), Training (Trainings-App / Ruhetag), Ernährung (Eiweiß + Kalorien) */
+function k62Auto(){const d=k62Heute(); if(d<K62_START) return; const z=k62Get(d), info={};
+  try{const C=v52Checks(d), f=n=>C.find(x=>x[0].startsWith(n));
+    const al=f("Alkoholfrei"), tr=f("Training"), ew=f("Eiweiß"), kc=f("Kalorien");
+    if(al&&al[1]!=null) z.auto.a=al[1]?1:0;
+    if(tr&&tr[1]!=null){const ruhe=/Ruhetag/.test(tr[2]||"");
+      if(tr[1]===true) z.auto.t=1; else if(new Date().getHours()>=21&&!ruhe) z.auto.t=0; info.t=tr[2]}
+    if(ew&&kc){info.e=`Eiweiß ${ew[2]} · ${kc[2]} kcal`;
+      if(ew[1]!=null&&kc[1]!=null){if(ew[1]&&kc[1]) z.auto.e=1; else if(kc[1]===false||new Date().getHours()>=21) z.auto.e=0}}
+  }catch(e){}
+  z.info=info; store.set("ziel-"+d,z)}
+function k62Setzen(d,k,v){const z=k62Get(d); if(v==null) delete z.hand[k]; else z.hand[k]=v; store.set("ziel-"+d,z)}
+function k62Zyklus(d,k){const v=k62Wert(d,k), q=k62Quelle(d,k); let n; if(v==null) n=1; else if(v===1) n=0; else n=null;
+  if(q==="auto"&&n===null) n=1; k62Setzen(d,k,n)}
+function k62Serie(k){let n=0, d=k62Heute(); if(k62Wert(d,k)!==1) d=v52Add(d,-1);
+  while(d>=K62_START&&k62Wert(d,k)===1){n++; d=v52Add(d,-1)} return n}
+function k62Offen(d){return K62K.filter(k=>k62Wert(d,k)==null)}
+let k62Monat=null, k62Tag=null;
+function k62Pill(d,k,gross){const v=k62Wert(d,k), q=k62Quelle(d,k), c=v===1?"ok":v===0?"nein":"offen";
+  return `<button class="k62pill ${c}${gross?" gross":""}" data-k62="${k}" data-d="${d}"><span class="ic">${v===1?"✓":v===0?"✕":K62[k].i}</span><span class="nm">${K62[k].n}</span>${q==="auto"?`<small>auto</small>`:""}</button>`}
+function k62Render(){const el=k54Card("k62ziele","heute",true); if(!el) return; k62Auto();
+  const h=k62Heute(), z=k62Ziel();
+  if(h<K62_START){const n=k62Tage(h,K62_START);
+    el.innerHTML=`<div class="ckopf">🎯 Ziele-Kalender<span>Start 1. Jänner</span></div>
+      <div class="k62count"><div class="k62zahl">${n}</div><div><b>${n===1?"Tag":"Tage"} bis zum Start</b><br><small class="muted">Ab 1. Jänner jeden Tag: ${K62K.map(k=>K62[k].n).join(" · ")}</small></div></div>`; return}
+  const tag=k62Tage(K62_START,h)+1, rest=Math.max(0,k62Tage(h,z)), gesamt=Math.max(1,k62Tage(K62_START,z)+1), pr=Math.min(1,tag/gesamt);
+  const gestern=v52Add(h,-1), go=gestern>=K62_START?k62Offen(gestern):[];
+  if(!k62Monat) k62Monat=h.slice(0,7);
+  const [Y,M]=k62Monat.split("-").map(Number), erster=new Date(Y,M-1,1), tage=new Date(Y,M,0).getDate(), off=(erster.getDay()+6)%7;
+  let grid=["Mo","Di","Mi","Do","Fr","Sa","So"].map(x=>`<div class="k62wt">${x}</div>`).join("")+"<div></div>".repeat(off);
+  for(let i=1;i<=tage;i++){const d=`${Y}-${String(M).padStart(2,"0")}-${String(i).padStart(2,"0")}`, vor=d<K62_START, zuk=d>h;
+    const alle=!vor&&!zuk&&K62K.every(k=>k62Wert(d,k)===1);
+    grid+=`<button class="k62tag${d===h?" heute":""}${vor||zuk?" leer":""}${alle?" voll":""}${k62Tag===d?" sel":""}" ${vor||zuk?"disabled":""} data-k62tag="${d}"><b>${i}</b><span>${K62K.map(k=>{const v=vor||zuk?null:k62Wert(d,k); return `<i class="${v===1?"ok":v===0?"nein":""}"></i>`}).join("")}</span></button>`}
+  const sel=k62Tag||h, inf=(k62Get(sel).info)||{};
+  el.innerHTML=`<div class="ckopf">🎯 Ziele-Kalender<span>Tag ${tag} · noch ${rest} bis ${k54DM(z)}</span></div>
+    <div class="k62bar"><i style="width:${Math.round(pr*100)}%"></i></div>
+    ${go.length?`<div class="k62nach">⚠️ Gestern noch offen: <b>${go.map(k=>K62[k].n).join(", ")}</b> <button class="ghost" data-k62tag="${gestern}">nachtragen</button></div>`:""}
+    <div class="small muted" style="margin:10px 0 6px">${sel===h?"Heute":k54DM(sel)+" bearbeiten"} – antippen: ✓ → ✕ → offen</div>
+    <div class="k62pills">${K62K.map(k=>k62Pill(sel,k,true)).join("")}</div>
+    ${inf.t||inf.e?`<div class="onote muted" style="margin-top:6px">${[inf.t?"Training: "+inf.t:"",inf.e||""].filter(Boolean).join(" · ")}</div>`:""}
+    <div class="k62serie">${K62K.map(k=>{const s=k62Serie(k); return `<div><span>${K62[k].i}</span><b>${s}</b><small>${K62[k].kurz}</small></div>`}).join("")}</div>
+    <div class="k62kopf"><button class="ghost" data-k62m="-1"${k62Monat<=K62_START.slice(0,7)?" disabled":""}>‹</button><b>${["Jänner","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"][M-1]} ${Y}</b><button class="ghost" data-k62m="1"${k62Monat>=h.slice(0,7)?" disabled":""}>›</button></div>
+    <div class="k62grid">${grid}</div>
+    <div class="k62leg"><i class="ok"></i>erreicht <i class="nein"></i>nicht erreicht <i></i>offen · Punkte: ${K62K.map(k=>K62[k].kurz).join(" · ")}</div>`;
+  if(go.length&&el.parentElement&&el.parentElement.firstChild!==el) el.parentElement.insertBefore(el,el.parentElement.firstChild)}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-k62],[data-k62tag],[data-k62m]"); if(!t||!t.closest("#k62ziele,#k62schritt")) return;
+  if(t.dataset.k62){k62Zyklus(t.dataset.d,t.dataset.k62); try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}}
+  else if(t.dataset.k62tag){k62Tag=t.dataset.k62tag===k62Heute()||k62Tag===t.dataset.k62tag?null:t.dataset.k62tag}
+  else if(t.dataset.k62m){const [Y,M]=k62Monat.split("-").map(Number), n=new Date(Y,M-1+ +t.dataset.k62m,1); k62Monat=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}`}
+  if(t.closest("#k62schritt")) k62SchrittRender(); else k62Render()});
+/* Schritt in der Abendroutine */
+SCHRITT.p_ziele={ph:"schlafen",i:"🎯",t:"Ziele von heute abhaken",x:"",d:30};
+if(typeof K58_KURZ!=="undefined") K58_KURZ.push("p_ziele");
+const _k62b0=build0;
+build0=function(v){const st=_k62b0(v); if(v==="abend"&&k62Heute()>=K62_START&&!st.some(x=>x.id==="p_ziele")){
+  const i=st.findIndex(x=>x.id==="alkohol"); st.splice(i<0?st.length:i+1,0,{k:"schritt",id:"p_ziele",ph:"schlafen"})} return st};
+function k62SchrittRender(){const d=k62Heute(), x=$("sText"); if(!x) return;
+  try{if(steps.some(s=>s.id==="alkohol")&&S.res.alkohol!=null){const z=k62Get(d); z.auto.a=S.res.alkohol?1:0; store.set("ziel-"+d,z)}}catch(e){}
+  k62Auto(); const inf=k62Get(d).info||{};
+  x.style.whiteSpace="normal"; x.innerHTML=`<div id="k62schritt"><div class="k62pills">${K62K.map(k=>k62Pill(d,k,true)).join("")}</div>
+    ${inf.t||inf.e?`<div class="onote muted" style="margin-top:8px">${[inf.t?"Training: "+inf.t:"",inf.e||""].filter(Boolean).join(" · ")}</div>`:""}
+    <div class="onote muted" style="margin-top:10px">Mit „auto“ markierte Punkte hat die App schon eingetragen – antippen ändert sie. Offene Punkte musst du selbst setzen.</div></div>`}
+const _k62en=enter;
+enter=function(i){_k62en(i); try{const st=steps[S.idx]; if(st&&st.id==="p_ziele"){$("sTipp").classList.add("hidden"); k62SchrittRender()}}catch(e){console.error("v62",e)}};
+const _k62sh=show; show=function(id){if(id==="s-end"){try{if(S&&S.v==="abend"&&steps.some(s=>s.id==="alkohol")){const d=k62Heute(), z=k62Get(d); z.auto.a=S.res.alkohol?1:0; store.set("ziel-"+d,z)}}catch(e){}} _k62sh(id)};
+const _k62h=heroRender; heroRender=function(){_k62h(); try{k62Render()}catch(e){console.error("v62",e)}};
+/* Einstellung: Zieldatum */
+function k62Einst(){const el=$("k54einst"); if(!el||$("k62zielrow")) return;
+  el.insertAdjacentHTML("beforeend",`<div class="orow" id="k62zielrow"><span>Ziele-Kalender bis</span><b><input type="date" id="k62zielin" value="${k62Ziel()}"></b></div>`);
+  $("k62zielin").onchange=e=>{einstSet("k62ziel",e.target.value||"2027-04-30"); k62Render()}}
+const _k62t=v35Tab; v35Tab=function(t){_k62t(t); try{if(t==="mehr") k62Einst(); if(t==="heute") k62Render()}catch(e){}};
+(function(){const css=`
+#k62ziele .k62count{display:flex;align-items:center;gap:14px;margin:8px 0 4px}
+.k62zahl{font-size:46px;font-weight:700;line-height:1;color:var(--accent);min-width:64px;text-align:center;animation:k62puls 2.4s ease-in-out infinite}
+@keyframes k62puls{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.k62bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:6px 0 4px}.k62bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),#30d158);transition:width .8s}
+.k62nach{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:rgba(255,159,10,.16);font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.k62nach button{margin-left:auto;padding:4px 12px}
+.k62pills{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.k62pill{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 8px;border-radius:16px;border:1.5px solid var(--sep);background:var(--fill);color:var(--text);font-size:13px;transition:background .25s,border-color .25s,transform .15s}
+.k62pill .ic{font-size:22px;line-height:1.2;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.k62pill small{font-size:10px;color:var(--muted);line-height:1}
+.k62pill.ok{background:rgba(48,209,88,.18);border-color:#30d158}.k62pill.ok .ic{color:#30d158;font-weight:700;transform:scale(1.15)}
+.k62pill.nein{background:rgba(255,69,58,.14);border-color:#ff453a}.k62pill.nein .ic{color:#ff453a;font-weight:700}
+.k62pill.offen{border-style:dashed}
+.k62serie{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px;text-align:center}
+.k62serie div{background:var(--fill);border-radius:12px;padding:6px 0}.k62serie b{display:block;font-size:20px}.k62serie small{color:var(--muted);font-size:11px}
+.k62kopf{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px}.k62kopf button{padding:2px 14px;font-size:20px}
+.k62grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.k62wt{font-size:11px;color:var(--muted);text-align:center}
+.k62tag{aspect-ratio:1/1.05;border-radius:10px;border:0;background:var(--fill);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;font-size:13px}
+.k62tag span{display:grid;grid-template-columns:repeat(2,6px);gap:2px}.k62tag i,.k62leg i{width:6px;height:6px;border-radius:50%;background:rgba(128,128,128,.3);display:inline-block}
+.k62tag i.ok,.k62leg i.ok{background:#30d158}.k62tag i.nein,.k62leg i.nein{background:#ff453a}
+.k62tag.leer{opacity:.3}.k62tag.heute{box-shadow:inset 0 0 0 2px var(--accent)}.k62tag.sel{background:color-mix(in srgb,var(--accent) 22%,var(--fill))}
+.k62tag.voll{background:rgba(48,209,88,.22)}.k62tag.voll b::after{content:"★";font-size:9px;color:#30d158;margin-left:1px}
+.k62leg{font-size:11px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#k62schritt .k62pill .ic{font-size:28px}
+button.k62pill{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:auto!important;height:auto!important;min-height:78px;border-radius:16px!important;border:1.5px dashed var(--sep)!important;background:var(--fill)!important;color:var(--text)!important;box-shadow:none!important;margin:0!important;padding:10px 2px 8px!important;font-size:12.5px!important;font-weight:500!important;line-height:1.2!important}
+button.k62pill .ic{display:block;height:28px;line-height:28px!important}
+button.k62pill .nm{display:block;white-space:nowrap}
+button.k62pill.ok{background:rgba(48,209,88,.18)!important;border:1.5px solid #30d158!important}
+button.k62pill.nein{background:rgba(255,69,58,.14)!important;border:1.5px solid #ff453a!important}
+button.k62pill::after{display:none!important}
+#k62schritt button.k62pill{min-height:96px;font-size:13.5px!important}
+.k62kopf button{width:40px!important;height:34px!important;padding:0!important;font-size:18px!important;border-radius:10px!important}
+button.k62tag{width:auto!important;height:auto!important;min-height:0!important;border-radius:10px!important;box-shadow:none!important;margin:0!important;border:0!important}
+button.k62tag.heute{box-shadow:inset 0 0 0 2px var(--accent)!important}
+button.k62tag::after{display:none!important}
+.k62nach button{width:auto!important;height:auto!important}`;
+const s=document.createElement("style"); s.id="k62css"; s.textContent=css; document.head.appendChild(s)})();
+try{k62Render(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v62"}catch(e){console.error("v62",e)}
+
 </script>
 </body>
 </html>
