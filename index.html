@@ -3631,6 +3631,87 @@ const _hero=heroRender; heroRender=function(){_hero(); try{k60Himmel(); setTimeo
 try{k60RingBau(); k60Himmel(); setTimeout(k60Reveal,400); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v60"}catch(e){console.error("v60",e)}
 })();
 
+
+// ===== v61: Button-Animationen + vollständige Nutzungsauswertung =====
+(function(){
+const css=`
+button,.vbtn,a.ghost,summary{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.k61welle{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.22;transform:scale(0);animation:k61w .55s var(--k60e,ease-out) forwards}
+@keyframes k61w{to{transform:scale(1);opacity:0}}
+button.primary,#jdBtn,.jd button,button.ok{box-shadow:0 6px 18px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
+button.primary::after,#jdBtn::after,.jd button::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:k61glanz 6s ease-in-out 1.5s infinite}
+@keyframes k61glanz{0%,82%{left:-60%}100%{left:130%}}
+button:active,.vbtn:active{transform:scale(.95)!important}
+button.primary:active,.jd button:active{filter:brightness(1.08)}
+input[type=checkbox]:checked{animation:k61haken .35s var(--k60e,ease-out)}
+@keyframes k61haken{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:none}}
+.vbtn .ic{display:inline-block;transition:transform .3s var(--k60e,ease-out)}
+.vbtn:active .ic{transform:scale(1.25) rotate(-8deg)}
+.k61tipp{animation:k61tipp .4s var(--k60e,ease-out)}
+@keyframes k61tipp{0%{transform:scale(1)}40%{transform:scale(.92)}100%{transform:scale(1)}}
+#v61bericht{width:100%;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.k61welle,button.primary::after,#jdBtn::after,.jd button::after{display:none}}
+`;
+const st=document.createElement("style"); st.id="k61css"; st.textContent=css; document.head.appendChild(st);
+
+// Welle an der Tippstelle
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("button,.vbtn,a.ghost"); if(!b||b.disabled) return;
+  const r=b.getBoundingClientRect(), d=Math.max(r.width,r.height)*2.2, w=document.createElement("span"); w.className="k61welle";
+  w.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`; b.appendChild(w); setTimeout(()=>w.remove(),600)},{passive:true});
+// Abhaken-Animation für runde Haken in Karten
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest(".ck,[data-ew],button[data-tid],.v52chk,[data-k54]"); if(c){c.classList.remove("k61tipp"); void c.offsetWidth; c.classList.add("k61tipp")}},true);
+
+// ---- Nutzung: jeder Knopf mit Karte ----
+const nz=()=>store.get("nutzung2")||{seit:isoLocal(new Date()).slice(0,10),z:{},g:{},tage:[]};
+function kname(el){const c=el.closest(".card,.jd,section,.tabbar,#k58frage"); if(!c) return "?";
+  if(c.classList.contains("jd")) return "Jetzt dran"; if(c.classList.contains("tabbar")) return "Tab-Leiste";
+  const k=c.querySelector(".ckopf,summary,h1,.stitel"); let t=k?[...k.childNodes].filter(n=>n.nodeType===3||n.tagName==="B").map(n=>n.textContent).join(" ").replace(/\s+/g," ").trim():"";
+  return (t||c.id||"Karte").slice(0,32)}
+function label(el){return (el.getAttribute("aria-label")||el.textContent||el.value||"").replace(/\s+/g," ").trim().slice(0,28)||el.tagName}
+document.addEventListener("click",e=>{try{const b=e.target.closest&&e.target.closest("button,a,summary,input[type=checkbox],select,.vbtn"); if(!b) return;
+  if(b.closest("#s-run")){const s=(typeof steps!=="undefined"&&S&&steps[S.idx])||{}; var key="Routine › "+label(b)}
+  else var key=kname(b)+" › "+label(b);
+  const n=nz(); n.z[key]=(n.z[key]||0)+1; const d=isoLocal(new Date()).slice(0,10); if(!n.tage.includes(d)) n.tage.push(d); store.set("nutzung2",n)}catch(x){}},true);
+// Gesehen: Karte mind. 1,5 Sek. sichtbar → 1× pro Tag
+const gesehen={}; let io=null;
+try{io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target, id=c.id||kname(c);
+  if(e.isIntersecting){gesehen[id]=setTimeout(()=>{try{const n=nz(), d=isoLocal(new Date()).slice(0,10); n.g[id]=n.g[id]||{n:0,l:""};
+    if(n.g[id].l!==d){n.g[id].n++; n.g[id].l=d; n.g[id].t=kname(c); store.set("nutzung2",n)}}catch(x){}},1500)}
+  else clearTimeout(gesehen[id])}),{threshold:.4})}catch(e){}
+function beobachten(){if(!io) return; document.querySelectorAll("#s-start .card, #s-start .jd").forEach(c=>{if(!c.dataset.k61){c.dataset.k61=1; io.observe(c)}})}
+// Schritte je Routine
+function schrittMerken(){try{if(!S||!S.start) return; const L=store.get("schrittlog")||[]; if(L.some(x=>x.s===S.start&&x.v===S.v)) return;
+  const d=isoLocal(new Date(new Date(S.start).getTime()-4*3600e3)).slice(0,10), r={};
+  steps.forEach((s,i)=>{if(s.k==="ex") r[s.id||("ex"+i)]=S.ex&&S.ex[i]?1:0; else if(s.id) r[s.id]=S.res&&S.res[s.id]?1:0});
+  L.push({d,v:S.v,s:S.start,r}); store.set("schrittlog",L.slice(-80))}catch(e){}}
+const _sh=show; show=function(id){if(id==="s-end") schrittMerken(); _sh(id)};
+
+// ---- Bericht ----
+function namen(id){try{if(SCHRITT[id]) return SCHRITT[id].t; if(CHECK[id]) return CHECK[id].t||CHECK[id].n||id; if(EX[id]) return EX[id].n}catch(e){} return id}
+function v61Bericht(){const a=store.get("nutzung")||{z:{}}, n=nz(), L=store.get("schrittlog")||[], V=store.get("verlauf")||[];
+  const z=[`Helfer-Nutzungsbericht (${isoLocal(new Date()).slice(0,10)})`,`Zählung alt seit ${a.seit||"?"}, neu seit ${n.seit} · aktive Tage neu: ${n.tage.length}`,""];
+  z.push("TIPPS (alt):"); Object.entries(a.z||{}).sort((x,y)=>y[1]-x[1]).forEach(([k,v])=>z.push(`${v}× ${k}`));
+  z.push("","KNÖPFE (neu):"); Object.entries(n.z).sort((x,y)=>y[1]-x[1]).slice(0,80).forEach(([k,v])=>z.push(`${v}× ${k}`));
+  z.push("","KARTEN GESEHEN (Tage):"); const alle=[...document.querySelectorAll("#s-start .card:not(.hidden), #s-start .jd")].map(c=>c.id||kname(c));
+  Object.entries(n.g).sort((x,y)=>y[1].n-x[1].n).forEach(([k,v])=>z.push(`${v.n} T · ${v.t||k}`));
+  const nie=[...new Set(alle)].filter(id=>!n.g[id]); if(nie.length) z.push("nie gesehen: "+nie.join(", "));
+  z.push("","ROUTINEN:"); const vz={}; V.forEach(x=>vz[x.v]=(vz[x.v]||0)+1); Object.entries(vz).forEach(([k,v])=>z.push(`${v}× ${k}`));
+  if(L.length){z.push("","SCHRITTE (erledigt/gesamt):"); const s={}; L.forEach(x=>Object.entries(x.r).forEach(([id,ok])=>{const k=x.v.replace(/[AB]$/,"")+": "+namen(id); s[k]=s[k]||[0,0]; s[k][0]+=ok; s[k][1]++}));
+    Object.entries(s).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1]).forEach(([k,[o,g]])=>z.push(`${o}/${g} ${k}`))}
+  try{const aus=store.get("aus")||[]; if(aus.length) z.push("","AUSGEBLENDET: "+aus.join(", "))}catch(e){}
+  return z.join("\n")}
+window.v61Bericht=v61Bericht;
+function karte(){const el=document.getElementById("v43nutz"); if(!el||el.querySelector("#v61bericht")) return;
+  el.insertAdjacentHTML("beforeend",`<button class="primary" id="v61bericht">Bericht kopieren</button><div class="onote muted" style="margin-top:6px">Kopiert alles (Knöpfe, gesehene Karten, ausgelassene Schritte) – einfach Claude schicken.</div>`);
+  el.querySelector("#v61bericht").onclick=async()=>{const t=v61Bericht(); let ok=false; try{await navigator.clipboard.writeText(t); ok=true}catch(e){}
+    if(!ok){const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{ok=document.execCommand("copy")}catch(e){} ta.remove()}
+    try{v37Toast(ok?"Bericht kopiert ✓":"Kopieren ging nicht",!ok)}catch(e){}}}
+const _tab=v35Tab; v35Tab=function(t){_tab(t); try{beobachten(); if(t==="mehr") karte()}catch(e){}};
+const _hero=heroRender; heroRender=function(){_hero(); try{beobachten(); karte()}catch(e){}};
+try{if(!store.get("nutzung2")) store.set("nutzung2",nz()); beobachten(); karte(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v61"}catch(e){console.error("v61",e)}
+})();
+
 </script>
 </body>
 </html>
