@@ -3423,6 +3423,214 @@ function k58Einst(){const el=$("k54einst"); if(!el||$("k58botrow")) return;
 const _k58tab=v35Tab; v35Tab=function(t){_k58tab(t); try{k58Einst()}catch(e){}};
 try{k58Einst(); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v58"}catch(e){console.error("v58",e)}
 
+
+// ===== v59: Rednertraining – alle Texte direkt im Schritt =====
+const R59={
+  technik:{
+    2:"Stadler-Technik: drei konkrete Fälle nennen, nach jedem Fall dieselbe Frage stellen, die Antwort in höchstens drei Wörtern geben.",
+    3:"Haider-Technik: Die Rede besteht aus fertigen Bausteinen à 45 Sek. Jeder Baustein: Stichwort – Beispiel – ein Satz zum Mitnehmen. Die Reihenfolge ist frei.",
+    4:"Schmidt-Technik: kurz und sachlich in die Kamera. 2 Sek. Pause, der erste Satz ist die Antwort, dann ein Grund, dann Schluss.",
+    5:"Strauß-Technik: ein starkes Bild statt Zahlen – das ganze Thema hängt an diesem einen Bild.",
+    6:"Gegenargument: erst die Gegenseite fair und stark darstellen, dann Punkt für Punkt widerlegen.",
+    0:"Bismarck-Technik: ein Kernsatz mit höchstens 8 Wörtern, der hängen bleibt. Die ganze Rede läuft auf ihn zu."},
+  stadler:[["Bürokratie","Wer hat das beschlossen?"],["Teuerung","Wer zahlt das am Ende?"],["Asylverfahren","Warum dauert das so lange?"],["Pendler","Wer denkt an die?"],["Wohnen","Wer kann sich das noch leisten?"],["Ehrenamt","Wer macht es sonst?"]],
+  kamera:["Was ist Ihr wichtigstes Ziel für das nächste Jahr?","Warum sollen junge Leute in die Politik gehen?","Was läuft in Tirol gut?","Was würden Sie als Erstes ändern?","Was bedeutet Heimat für Sie?","Was sagen Sie Kritikern, die Sie für zu jung halten?","Warum ist Südtirol ein Thema für Österreich?","Wo würden Sie Bürokratie zuerst abbauen?","Was macht die Freiheitliche Jugend Tirol konkret?","Ihr Satz an die Jugend – in 15 Sekunden?"],
+  bild:["Ein Haus, an dem jede Generation weiterbaut","Ein Rucksack, den man nicht abgeben kann","Eine Seilschaft am Berg","Ein Feuer, das man weitergibt","Eine Brücke, die beide Ufer braucht"]
+};
+const r59Th=k=>R53.themen[(r53Idx(10)+k)%10];
+function r59Thema(wd){if(wd===1) return r59Th(0); if(wd===2) return R59.stadler[r53Idx(R59.stadler.length)][0];
+  if(wd===4) return R59.kamera[r53Idx(10)]; if(wd===6) return R53.angriffe[r53Idx(8)].replace(/[„“]/g,""); return r59Th(wd)}
+function r59Fokus(m,wd){const li=a=>`<div class="olist">${a.map(x=>`<div class="orow"><span>${x}</span></div>`).join("")}</div>`, h=t=>`<div class="small muted" style="margin-top:8px">${t}</div>`;
+  let o=R59.technik[wd]?`<div class="onote" style="margin-top:6px">${r53E(R59.technik[wd])}</div>`:"";
+  if(wd===2){const s=R59.stadler[r53Idx(R59.stadler.length)];
+    o+=h("Dein Stadler-Thema heute")+li([`<b>${r53E(s[0])}</b> – drei Fälle aus Alltag oder Nachrichten, nach jedem: „${r53E(s[1])}“`])}
+  if(wd===3){o+=h("Thema für deine Bausteine")+li([`<b>${r53E(r59Th(3))}</b>`])
+    +h("5 Bausteine – je ein Stichwort notieren")+li(["1 · Einstieg: ein Erlebnis","2 · Das Problem","3 · Ein konkretes Beispiel","4 · Unsere Antwort","5 · Schlusssatz zum Mitnehmen"])}
+  if(wd===4){const n=m==="B"?5:5, q=[0,1,2,3,4].map(k=>R59.kamera[(r53Idx(10)+k*3)%10]).slice(0,n);
+    o+=h("Deine Kamerafragen")+li(q.map(x=>"🎥 "+r53E(x)));
+    if(m==="B") o+=h("Botschaft für 60 / 30 / 15 Sek.")+li([`<b>${r53E(q[0])}</b> – dieselbe Antwort dreimal, jedes Mal kürzer`])}
+  if(wd===5){o+=h("Dein Thema")+li([`<b>${r53E(r59Th(5))}</b>`])+h("Bild-Vorschlag (oder ein eigenes)")+li(["🖼️ "+r53E(R59.bild[r53Idx(5)])])}
+  if(wd===6){o+=h("Gegenargument zum Widerlegen")+li([`<b>${r53E(R53.angriffe[r53Idx(8)])}</b>`])}
+  if(wd===0){o+=h("Thema für deinen Kernsatz")+li([`<b>${r53E(r59Th(0))}</b>`])+`<div class="onote muted">Beispiel für die Form: „Freiheit braucht Verantwortung.“ – kurz, klar, wiederholbar.</div>`}
+  return o}
+const _r59html=r53Html;
+r53Html=function(id){const m=r53ModusAkt(), wd=new Date(Date.now()-4*3600e3).getDay();
+  if(id==="r_beton"){const h=_r59html("r_laut").split('<div class="small muted">')[0], T=R53.texte[5];
+    return h+`<div class="olist">`
+      +`<div class="orow"><span><b>1 · Betonung wandern lassen</b><br>„Wir stehen zu unserem Wort.“ – fünfmal, jedes Mal ein anderes Wort betonen:<br><small class="muted">WIR stehen zu unserem Wort.<br>Wir STEHEN zu unserem Wort.<br>Wir stehen ZU unserem Wort.<br>Wir stehen zu UNSEREM Wort.<br>Wir stehen zu unserem WORT.</small></span></div>`
+      +`<div class="orow"><span><b>2 · Drei Haltungen</b><br>Text 5 „${T[0]}“ dreimal lesen: ruhig wie am Tisch, kämpferisch wie am Rednerpult, fast leise wie etwas Vertrauliches.</span></div></div>`
+      +`<div class="card" style="margin:8px 0;padding:12px;font-size:19px;line-height:1.6">${r53Text(T[1])}</div>`
+      +`<div class="olist"><div class="orow"><span><b>3 · Stille aushalten</b><br>Vor „Hier. Und jetzt.“ zwei volle Sekunden warten.</span></div></div>`}
+  if(id==="r_fokus"){const base=_r59html(id); if(r53Event()) return base; return base+r59Fokus(m,wd)}
+  if(id==="r_notiz"){const t=r59Thema(wd), kopf=_r59html("r_laut").split('<div class="small muted">')[0];
+    return kopf+`<div class="small muted">Heutiges Thema</div><div class="olist"><div class="orow"><span><b>${r53E(t)}</b></span></div></div>`
+      +`<div style="margin-top:8px">${m==="B"?"Zwei Minuten":"Eine Minute"} frei dazu sprechen – als <b>Sprachnachricht an Jarvis</b>. Beginne mit dem Wort <b>„Redeübung“</b>, dann misst Jarvis Wörter pro Minute (Ziel 120–140), Pausen und Füllwörter.</div>`
+      +`<div style="margin:10px 0"><a class="ghost" href="${JARVIS_LINK}" style="display:inline-block;padding:8px 14px;border-radius:999px;text-decoration:none">🎙️ Jarvis öffnen</a></div><div class="onote muted">Dazu eine Zeile Notiz: Was war heute besser, was nicht?</div>`}
+  return _r59html(id)};
+try{const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v59"}catch(e){console.error("v59",e)}
+
+
+// ===== v60: Optik – Animationen, animierte Grafiken, Übersicht =====
+(function(){
+const css=`
+:root{--k60e:cubic-bezier(.2,.8,.2,1)}
+button{transition:transform .14s var(--k60e),filter .2s,background-color .25s,color .25s}
+button:active{transform:scale(.96)}
+/* Kompakte Kopfzeile beim Scrollen */
+#k60bar{position:fixed;left:0;right:0;top:0;z-index:70;max-width:520px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  text-align:center;font-size:16px;font-weight:600;color:var(--text);background:color-mix(in srgb,var(--bg) 78%,transparent);
+  -webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--sep);
+  transform:translateY(-110%);transition:transform .32s var(--k60e);pointer-events:none}
+#k60bar.on{transform:none}
+/* Einblenden beim Scrollen */
+.k60rv{opacity:0;transform:translateY(18px) scale(.985)}
+.k60rv.k60an{opacity:1;transform:none;transition:opacity .55s var(--k60e),transform .55s var(--k60e)}
+/* Himmel in „Jetzt dran“ */
+.jd .gross{display:none}
+.jd>*:not(.k60sky){position:relative;z-index:1}
+.k60sky{position:absolute;right:-6px;top:-6px;width:150px;height:150px;pointer-events:none;z-index:0;opacity:.9}
+.k60sun{animation:k60rise 1.6s var(--k60e) both}
+.k60rays{transform-origin:110px 70px;animation:k60spin 40s linear infinite}
+.k60glow{transform-origin:110px 70px;animation:k60pulse 4s ease-in-out infinite}
+.k60star{animation:k60tw 3s ease-in-out infinite}
+.k60moon{animation:k60float 6s ease-in-out infinite}
+.k60cloud{animation:k60drift 14s ease-in-out infinite alternate}
+@keyframes k60rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes k60spin{to{transform:rotate(360deg)}}
+@keyframes k60pulse{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.14);opacity:.6}}
+@keyframes k60tw{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes k60float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes k60drift{from{transform:translateX(-8px)}to{transform:translateX(10px)}}
+/* Fortschrittsbalken mit Schimmer */
+.bar{overflow:hidden;border-radius:999px}
+.bar i{position:relative;border-radius:999px;transition:width .6s var(--k60e)!important;
+  background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#fff))!important;box-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent)}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:k60shim 2.4s ease-in-out infinite}
+@keyframes k60shim{to{transform:translateX(100%)}}
+/* Schrittwechsel */
+.k60in{animation:k60pop .45s var(--k60e) both}
+.k60in .sicon{animation:k60bounce .7s var(--k60e) .1s both}
+@keyframes k60pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes k60bounce{0%{transform:scale(.4) rotate(-12deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:none}}
+/* Timer-Ring */
+.k60ring{position:relative;width:96px;height:96px;flex:none;display:flex;align-items:center;justify-content:center}
+.k60ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.k60ring .rb{fill:none;stroke:var(--fill);stroke-width:7}
+.k60ring .rv{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-dasharray:276.5;transition:stroke-dashoffset .3s linear,stroke .3s}
+.k60ring .zeit{font-size:24px!important;min-width:0!important;position:relative}
+#mini.laeuft .k60ring{animation:k60beat 2s ease-in-out infinite}
+#mini.k60fertig .rv{stroke:var(--r2,#30d158)}
+@keyframes k60beat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+/* Atemkreis */
+.k60atem{display:flex;flex-direction:column;align-items:center;margin:16px 0 4px}
+.k60atem .kreis{width:120px;height:120px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 55%,transparent),color-mix(in srgb,var(--accent) 12%,transparent) 70%);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent);animation:k60atem 10s ease-in-out infinite}
+.k60atem .kreis span{position:absolute;font-size:15px;font-weight:600;color:var(--text)}
+.k60atem .ein{animation:k60ein 10s infinite}.k60atem .aus{animation:k60aus 10s infinite}
+.k60atem small{margin-top:8px;color:var(--muted);font-size:13px}
+@keyframes k60atem{0%{transform:scale(.62)}40%{transform:scale(1)}100%{transform:scale(.62)}}
+@keyframes k60ein{0%,38%{opacity:1}42%,100%{opacity:0}}
+@keyframes k60aus{0%,38%{opacity:0}42%,96%{opacity:1}100%{opacity:0}}
+/* Schallwellen bei der Aufnahme */
+.k60welle{display:flex;align-items:center;justify-content:center;gap:5px;height:48px;margin:14px 0 2px}
+.k60welle i{width:5px;border-radius:3px;background:var(--accent);height:10px;animation:k60w 1.1s ease-in-out infinite}
+@keyframes k60w{0%,100%{height:8px;opacity:.5}50%{height:42px;opacity:1}}
+/* Lesbarkeit im Schritt */
+#sText a.ghost{color:var(--accent)!important;border:1px solid var(--accent)!important;font-weight:600}
+#sText .olist{border-radius:14px}
+/* Erledigt-Funken */
+.k60funke{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:99;animation:k60f .7s ease-out forwards}
+@keyframes k60f{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+/* Ende */
+.k60haken{width:84px;height:84px;margin:calc(28px + env(safe-area-inset-top)) auto 0;display:block}
+.k60haken circle{fill:none;stroke:var(--r2,#30d158);stroke-width:6;stroke-dasharray:283;stroke-dashoffset:283;animation:k60draw .8s var(--k60e) .1s forwards}
+.k60haken path{fill:none;stroke:var(--r2,#30d158);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70;stroke-dashoffset:70;animation:k60draw .45s var(--k60e) .75s forwards}
+@keyframes k60draw{to{stroke-dashoffset:0}}
+#k60konfetti{position:fixed;inset:0;pointer-events:none;z-index:98}
+#s-end h1{animation:k60pop .5s var(--k60e) .5s both}
+/* Tab-Leiste */
+.tabbar button.on .ic{animation:k60tab .45s var(--k60e)}
+@keyframes k60tab{0%{transform:scale(.8)}60%{transform:scale(1.15)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.k60rv{opacity:1;transform:none}}
+`;
+const st=document.createElement("style"); st.id="k60css"; st.textContent=css; document.head.appendChild(st);
+const NS="http://www.w3.org/2000/svg";
+
+// Kompakte Kopfzeile
+const bar=document.createElement("div"); bar.id="k60bar"; document.body.appendChild(bar);
+function k60Kopf(){const s=document.getElementById("s-start"); const on=s&&s.classList.contains("on")&&window.scrollY>70;
+  const tt=document.getElementById("tabTitel"), g=document.getElementById("gruss");
+  bar.textContent=(tt&&!tt.classList.contains("hidden")&&tt.textContent)||(g&&g.textContent)||"Helfer"; bar.classList.toggle("on",!!on)}
+window.addEventListener("scroll",k60Kopf,{passive:true});
+
+// Einblenden beim Scrollen
+let io=null; try{io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("k60an"); io.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px"})}catch(e){}
+function k60Reveal(){if(!io) return; const vh=window.innerHeight;
+  document.querySelectorAll(".tp.on .card:not(.hidden), .tp.on .jd").forEach(c=>{if(c.dataset.k60) return; c.dataset.k60=1;
+    if(c.getBoundingClientRect().top>vh*0.9){c.classList.add("k60rv"); io.observe(c)}})}
+
+// Himmel
+function k60Himmel(){const jd=document.querySelector(".jd"); if(!jd) return; const abend=document.body.classList.contains("abend");
+  let sv=jd.querySelector(".k60sky"); if(sv&&sv.dataset.m===(abend?"a":"m")) return; if(sv) sv.remove();
+  sv=document.createElementNS(NS,"svg"); sv.setAttribute("viewBox","0 0 150 150"); sv.setAttribute("class","k60sky"); sv.dataset.m=abend?"a":"m";
+  sv.innerHTML=abend
+    ?`<g class="k60moon"><circle cx="105" cy="52" r="24" fill="#f4e7b8"/><circle cx="116" cy="44" r="21" fill="var(--surface)"/></g>`
+      +[[40,30,0],[62,70,.6],[130,95,1.2],[80,22,1.8],[128,18,.9],[48,100,2.3],[92,104,1.5]].map(([x,y,d],i)=>`<circle class="k60star" cx="${x}" cy="${y}" r="${i%3?1.6:2.3}" fill="#fff" style="animation-delay:${d}s"/>`).join("")
+    :`<defs><radialGradient id="k60g"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9f43" stop-opacity="0"/></radialGradient></defs>
+      <g class="k60sun"><circle class="k60glow" cx="110" cy="70" r="44" fill="url(#k60g)"/>
+      <g class="k60rays" stroke="#ffb547" stroke-width="3" stroke-linecap="round" opacity=".7">${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return `<line x1="${110+Math.cos(a)*30}" y1="${70+Math.sin(a)*30}" x2="${110+Math.cos(a)*38}" y2="${70+Math.sin(a)*38}"/>`}).join("")}</g>
+      <circle cx="110" cy="70" r="22" fill="#ffc24b"/></g>
+      <g class="k60cloud" fill="#fff" opacity=".85"><ellipse cx="78" cy="96" rx="22" ry="9"/><ellipse cx="92" cy="90" rx="14" ry="11"/><ellipse cx="66" cy="93" rx="10" ry="7"/></g>`;
+  jd.insertBefore(sv,jd.firstChild)}
+
+// Timer-Ring
+function k60RingBau(){const m=document.getElementById("mini"), z=document.getElementById("miniZeit"); if(!m||!z||m.querySelector(".k60ring")) return;
+  const r=document.createElement("div"); r.className="k60ring"; r.innerHTML=`<svg viewBox="0 0 96 96"><circle class="rb" cx="48" cy="48" r="44"/><circle class="rv" cx="48" cy="48" r="44"/></svg>`;
+  m.insertBefore(r,z); r.appendChild(z)}
+setInterval(()=>{try{const m=document.getElementById("mini"); const rv=m&&m.querySelector(".k60ring .rv"); if(!rv) return;
+  let f=1; const z=document.getElementById("miniZeit").textContent;
+  if(miniEnd) f=Math.max(0,(miniEnd-Date.now())/(miniSek*1000)); else if(z==="✓") f=0;
+  rv.style.strokeDashoffset=String(276.5*(1-f)); m.classList.toggle("k60fertig",z==="✓")}catch(e){}},200);
+
+// Schritt-Grafiken
+function k60Schritt(){const v=document.getElementById("stepView"); if(!v) return; const card=v.querySelector(".stepcard");
+  card.querySelectorAll(".k60atem,.k60welle").forEach(x=>x.remove());
+  const s=(typeof steps!=="undefined"&&S&&steps[S.idx])||{}; const sText=document.getElementById("sText");
+  if(s.id==="r_atem") sText.insertAdjacentHTML("afterend",`<div class="k60atem"><div class="kreis"><span class="ein">einatmen</span><span class="aus">ausatmen</span></div><small>4 Sek. ein · 6 Sek. aus</small></div>`);
+  if(s.id==="r_notiz"||s.id==="r_woche") sText.insertAdjacentHTML("afterend",`<div class="k60welle">${[...Array(9)].map((_,i)=>`<i style="animation-delay:${(i%5)*.12+(i>4?.06:0)}s"></i>`).join("")}</div>`);
+  [card,document.getElementById("checkView"),document.getElementById("name")].forEach(el=>{if(!el) return; el.classList.remove("k60in"); void el.offsetWidth; el.classList.add("k60in")})}
+
+// Funken bei „Erledigt“
+function k60Funken(b){const r=b.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, F=["var(--accent)","var(--r2,#30d158)","#ffc24b","var(--r1,#ff375f)"];
+  for(let i=0;i<12;i++){const d=document.createElement("i"), a=Math.PI*2*i/12, w=40+Math.random()*40; d.className="k60funke";
+    d.style.cssText=`left:${cx}px;top:${cy}px;background:${F[i%4]};--dx:${Math.cos(a)*w}px;--dy:${Math.sin(a)*w-20}px`; document.body.appendChild(d); setTimeout(()=>d.remove(),800)}
+  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#btnDone"); if(b) k60Funken(b)},true);
+
+// Ende: Haken, Konfetti, Zahlen hochzählen
+function k60Konfetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches) return; let c=document.getElementById("k60konfetti"); if(c) c.remove();
+  c=document.createElement("canvas"); c.id="k60konfetti"; document.body.appendChild(c); const x=c.getContext("2d"); if(!x) return;
+  const W=c.width=innerWidth*devicePixelRatio, H=c.height=innerHeight*devicePixelRatio, cs=getComputedStyle(document.body);
+  const farben=[cs.getPropertyValue("--accent")||"#0a84ff","#30d158","#ffc24b","#ff375f","#bf5af2"].map(s=>s.trim()||"#0a84ff");
+  const P=[...Array(110)].map(()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.28,vx:(Math.random()-.5)*16*devicePixelRatio,vy:(-Math.random()*14-4)*devicePixelRatio,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,s:(5+Math.random()*6)*devicePixelRatio,f:farben[Math.random()*5|0]}));
+  const t0=performance.now(); (function lauf(t){const dt=t-t0; x.clearRect(0,0,W,H);
+    P.forEach(p=>{p.vy+=.35*devicePixelRatio; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.globalAlpha=Math.max(0,1-dt/2800); x.fillStyle=p.f; x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); x.restore()});
+    if(dt<2900) requestAnimationFrame(lauf); else c.remove()})(t0)}
+function k60Zaehlen(){document.querySelectorAll("#tiles b, #sum b").forEach(b=>{const m=/^(\d{1,4})(\D.*)?$/.exec(b.textContent.trim()); if(!m||b.dataset.k60z) return; b.dataset.k60z=1;
+  const ziel=+m[1], rest=m[2]||"", t0=performance.now(); (function z(t){const p=Math.min(1,(t-t0)/900), e=1-Math.pow(1-p,3); b.textContent=Math.round(ziel*e)+rest; if(p<1) requestAnimationFrame(z)})(t0)})}
+function k60Ende(){const e=document.getElementById("s-end"); if(!e) return; e.querySelector(".k60haken")?.remove();
+  e.insertAdjacentHTML("afterbegin",`<svg class="k60haken" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><path d="M30 52 L45 66 L71 37"/></svg>`);
+  k60Konfetti(); setTimeout(k60Zaehlen,250)}
+
+// Einhängen
+const _show=show; show=function(id){_show(id); try{if(id==="s-end") setTimeout(k60Ende,30); if(id==="s-start") setTimeout(()=>{k60Himmel();k60Reveal();k60Kopf()},60)}catch(e){console.error("v60",e)}};
+const _enter=enter; enter=function(i){_enter(i); try{k60RingBau(); k60Schritt()}catch(e){console.error("v60",e)}};
+const _tab=v35Tab; v35Tab=function(t){_tab(t); try{window.scrollTo(0,0); k60Himmel(); setTimeout(k60Reveal,40); k60Kopf()}catch(e){}};
+const _hero=heroRender; heroRender=function(){_hero(); try{k60Himmel(); setTimeout(k60Reveal,40)}catch(e){console.error("v60",e)}};
+try{k60RingBau(); k60Himmel(); setTimeout(k60Reveal,400); const vv=document.querySelector(".v35vers"); if(vv) vv.textContent="Helfer v60"}catch(e){console.error("v60",e)}
+})();
+
 </script>
 </body>
 </html>
